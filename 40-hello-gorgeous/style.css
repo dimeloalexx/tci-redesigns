@@ -223,34 +223,29 @@ ul { padding: 0; list-style: none; }
   .col-sum { display: block; margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.4; }
 }
 
-/* How it comes together: one verb at a time */
-.steps { position: relative; }
-.step { position: relative; height: 100svh; overflow: hidden; overflow: clip; color: var(--step-ink); }
-.step-light { --step-ink: #FBF7F7; --scrim: rgba(42, 32, 36, .64); }
-.step-dark { --step-ink: #2A2024; --scrim: rgba(251, 247, 247, .88); }
-.step-img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: var(--pos);
+/* How it comes together: each bridal photo whole, its verb and line beside it (alternating sides) */
+.steps { padding: clamp(32px, 6vh, 72px) 0; }
+.step {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center;
+  padding: clamp(28px, 5vh, 56px) var(--m);
 }
-/* The verb sits low, over the gown, so the bride's face above it stays clear */
-.step-verb-wrap {
-  position: absolute; inset: 40% 0 0 0; z-index: 1;
-  display: flex; align-items: center; justify-content: center; pointer-events: none;
+.step-photo {
+  grid-column: 2 / span 5; grid-row: 1; justify-self: center; margin: 0;
+  width: min(100%, calc(min(80svh, 820px) * .75)); aspect-ratio: 3 / 4;
+  overflow: hidden; overflow: clip; background: var(--blush);
 }
+.step-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.step-copy { grid-column: 8 / span 4; grid-row: 1; }
+.step-flip .step-photo { grid-column: 7 / span 5; }
+.step-flip .step-copy { grid-column: 2 / span 4; }
 .step-verb {
-  position: sticky; top: calc(50% - .4em); margin: 0;
-  text-align: center;
+  margin: 0;
   font-family: var(--display); font-weight: 600;
   font-stretch: 62.5%; font-variation-settings: "wdth" 62.5;
   font-size: var(--mono); line-height: .8; letter-spacing: -0.02em;
-  color: var(--step-ink);
+  color: var(--ink);
 }
-.step-text {
-  position: absolute; left: var(--m); bottom: var(--m); z-index: 2;
-  max-width: 34ch; padding: 16px 20px;
-  background: var(--scrim); color: var(--step-ink);
-  font-size: 18px; line-height: 1.45;
-}
+.step-text { margin-top: 28px; max-width: 26ch; font-size: var(--step-lead); line-height: 1.35; color: var(--ink); text-wrap: pretty; }
 
 /* Her work: small frames, wide space */
 .work { position: relative; height: 100svh; min-height: 560px; display: flex; flex-direction: column; justify-content: center; }
@@ -422,9 +417,11 @@ main { position: relative; z-index: 1; background: var(--bg); }
   .desc { display: none; }
   .col-sum { display: block; margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.4; }
 
-  .step-img { object-position: var(--pos-m); }
-  .step-verb-wrap { top: 40%; bottom: 20%; }
-  .step-text { left: 16px; right: 16px; bottom: 16px; max-width: none; font-size: var(--step-body); }
+  .steps { padding: 16px 0 40px; }
+  .step { display: block; padding: 32px 12px 36px; }
+  .step-photo { width: 100%; }
+  .step-copy { margin-top: 24px; padding: 0 8px; }
+  .step-text { margin-top: 14px; max-width: 34ch; font-size: var(--step-body); }
 
   .work { height: 80svh; min-height: 520px; padding-bottom: 6svh; }
   .work-title { font-size: 20px; margin: 0 0 0 20px; }

@@ -287,11 +287,11 @@
     const foot = $(".foot");
     if (foot) g.fromTo(".foot-mark", { scale: 0.94 }, { scale: 1, ease: "none", scrollTrigger: { trigger: foot, start: "top bottom", end: "bottom bottom", scrub: true } });
 
-    /* The step photographs drift behind their verbs */
+    /* Each step photo settles to its full frame as it reaches the middle of the screen */
     g.utils.toArray(".step-img").forEach((im) => {
-      g.fromTo(im, { scale: 1.1, yPercent: -3 }, {
-        scale: 1.02, yPercent: 3, ease: "none",
-        scrollTrigger: { trigger: im.closest(".step"), start: "top bottom", end: "bottom top", scrub: true },
+      g.fromTo(im, { scale: 1.08 }, {
+        scale: 1, ease: "none",
+        scrollTrigger: { trigger: im.closest(".step-photo"), start: "top bottom", end: "center center", scrub: true },
       });
     });
   }
