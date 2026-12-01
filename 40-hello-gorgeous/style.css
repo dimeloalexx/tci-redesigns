@@ -145,10 +145,6 @@ ul { padding: 0; list-style: none; }
 .js .looks[data-look="shimmer"] .look-card[data-for="shimmer"],
 .js .looks[data-look="bold"] .look-card[data-for="bold"] { display: block; }
 .look-name { font-family: var(--display); font-style: italic; font-size: var(--step-lead); line-height: 1.2; }
-.look-price {
-  margin-top: 6px; font-family: var(--display); font-size: var(--step-head); line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
-}
 .look-desc { margin-top: 14px; color: var(--ink); max-width: 44ch; text-wrap: pretty; }
 
 .mirror-wrap {
@@ -167,7 +163,7 @@ ul { padding: 0; list-style: none; }
   opacity: 0; transform: scale(calc(var(--z, 1) * 1.06));
   transition: opacity .6s var(--ease), transform 1.4s var(--ease-out);
 }
-.shot[data-for="soft"] { --pos: 50% 40%; --z: 1.12; --o: 50% 44%; }
+.shot[data-for="soft"] { --pos: 50% 12%; --z: 1.55; --o: 42% 22%; }
 .shot[data-for="shimmer"] { --pos: 50% 16%; --z: 1.85; --o: 47% 22%; }
 .shot[data-for="bold"] { --pos: 50% 14%; --z: 1.75; --o: 49% 22%; }
 .looks[data-look="soft"] .shot[data-for="soft"],
