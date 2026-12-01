@@ -539,8 +539,8 @@ main { position: relative; z-index: 1; background: var(--bg); }
   border-radius: 999px; outline: 1.5px solid var(--gold); outline-offset: 12px;
 }
 .photo-credit { margin-top: 30px; text-align: center; font-size: var(--step-small); line-height: 1.4; color: var(--muted); }
-.photo-credit a, .g-credit a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; transition: color .2s var(--ease); }
-.photo-credit a:hover, .g-credit a:hover { color: var(--gold-ink); }
+.photo-credit a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; transition: color .2s var(--ease); }
+.photo-credit a:hover { color: var(--gold-ink); }
 
 /* Book: policies, hours and her calendar */
 .policies { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; padding: 40px var(--m) 96px; }
@@ -566,7 +566,6 @@ main { position: relative; z-index: 1; background: var(--bg); }
 .g-item { display: block; overflow: hidden; background: var(--blush); cursor: zoom-in; }
 .g-item img { width: 100%; height: auto; transition: transform .5s var(--ease-out); }
 .g-item:hover img { transform: scale(1.03); }
-.g-credit { margin-top: 8px; font-size: var(--step-small); line-height: 1.4; color: var(--muted); }
 .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(42, 32, 36, .97); color: var(--bg); }
 .lightbox::backdrop { background: rgba(42, 32, 36, .6); }
 .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
