@@ -137,7 +137,6 @@ ul { padding: 0; list-style: none; }
   font-stretch: 85%; font-variation-settings: "wdth" 85;
   font-size: var(--step-head); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance;
 }
-.looks-lede { margin-top: 18px; color: var(--ink); max-width: 40ch; text-wrap: pretty; }
 .look-info { margin-top: 44px; }
 .look-card { padding-bottom: 30px; }
 .look-card + .look-card { margin-top: 8px; }
@@ -237,8 +236,9 @@ ul { padding: 0; list-style: none; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: var(--pos);
 }
+/* The verb sits low, over the gown, so the bride's face above it stays clear */
 .step-verb-wrap {
-  position: absolute; inset: 0; z-index: 1;
+  position: absolute; inset: 40% 0 0 0; z-index: 1;
   display: flex; align-items: center; justify-content: center; pointer-events: none;
 }
 .step-verb {
@@ -409,7 +409,6 @@ main { position: relative; z-index: 1; background: var(--bg); }
   }
   .looks-copy { display: contents; }
   .looks .h2 { order: 1; }
-  .looks-lede { order: 2; }
   .mirror-wrap { --D: min(76vw, 420px); order: 3; height: auto; margin: 44px auto 0; }
   .mirror { position: relative; inset: auto; width: 100%; aspect-ratio: 1; }
   .mirror-ring { inset: auto; top: -12px; left: -12px; width: calc(var(--D) + 24px); height: calc(var(--D) + 24px); }
@@ -428,7 +427,7 @@ main { position: relative; z-index: 1; background: var(--bg); }
   .col-sum { display: block; margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.4; }
 
   .step-img { object-position: var(--pos-m); }
-  .step-verb-wrap { bottom: 36%; }
+  .step-verb-wrap { top: 40%; bottom: 20%; }
   .step-text { left: 16px; right: 16px; bottom: 16px; max-width: none; font-size: var(--step-body); }
 
   .work { height: 80svh; min-height: 520px; padding-bottom: 6svh; }
@@ -623,7 +622,6 @@ main { position: relative; z-index: 1; background: var(--bg); }
   font-size: var(--step-head); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance;
   margin-bottom: 16px;
 }
-.hero-where { margin-top: 10px; max-width: 34ch; font-size: var(--step-small); color: var(--muted-blush); text-wrap: balance; }
 @media (max-width: 859px) {
   .hero-tag { margin-bottom: 10px; }
 }

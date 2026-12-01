@@ -291,7 +291,7 @@
     g.utils.toArray(".step-img").forEach((im) => {
       g.fromTo(im, { scale: 1.1, yPercent: -3 }, {
         scale: 1.02, yPercent: 3, ease: "none",
-        scrollTrigger: { trigger: im.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: im.closest(".step"), start: "top bottom", end: "bottom top", scrub: true },
       });
     });
   }
