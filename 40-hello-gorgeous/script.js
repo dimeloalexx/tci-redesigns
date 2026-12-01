@@ -197,6 +197,7 @@
   if (dlg && items.length && typeof dlg.showModal === "function") {
     const img = $(".lb-img", dlg);
     const count = $(".lb-count", dlg);
+    const credit = $(".lb-credit", dlg);
     let at = 0;
     const show = (n) => {
       at = (n + items.length) % items.length;
@@ -204,6 +205,10 @@
       img.src = a.dataset.full;
       img.alt = $("img", a).alt;
       count.textContent = at + 1 + " of " + items.length;
+      if (credit) {
+        credit.hidden = !a.dataset.credit;
+        credit.textContent = a.dataset.credit ? "Photo by " + a.dataset.credit : "";
+      }
       dlg.classList.toggle("lb-blush", a.dataset.bg === "blush");
     };
     items.forEach((a, n) => a.addEventListener("click", (e) => { e.preventDefault(); show(n); dlg.showModal(); }));

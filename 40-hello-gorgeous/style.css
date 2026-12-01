@@ -525,9 +525,22 @@ main { position: relative; z-index: 1; background: var(--bg); }
 
 /* Home: gallery link and the bridal call */
 .work-more { margin: 4px 0 0 var(--m); }
-.cta-band { display: grid; justify-items: center; text-align: center; padding: clamp(96px, 16vh, 170px) var(--m); }
+.cta-band {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; align-items: center;
+  padding: clamp(96px, 16vh, 170px) var(--m);
+}
+.cta-copy { grid-column: 2 / span 5; }
 .cta-band p { margin-top: 18px; max-width: 46ch; }
 .cta-band .btn { margin-top: 28px; }
+/* The bridal call carries her professional photo, framed like her own portrait in About */
+.cta-figure { grid-column: 8 / span 4; justify-self: center; width: min(100%, 360px); margin: 0; }
+.cta-figure img {
+  width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 42%;
+  border-radius: 999px; outline: 1.5px solid var(--gold); outline-offset: 12px;
+}
+.photo-credit { margin-top: 30px; text-align: center; font-size: var(--step-small); line-height: 1.4; color: var(--muted); }
+.photo-credit a, .g-credit a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; transition: color .2s var(--ease); }
+.photo-credit a:hover, .g-credit a:hover { color: var(--gold-ink); }
 
 /* Book: policies, hours and her calendar */
 .policies { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 40px; padding: 40px var(--m) 96px; }
@@ -553,11 +566,14 @@ main { position: relative; z-index: 1; background: var(--bg); }
 .g-item { display: block; overflow: hidden; background: var(--blush); cursor: zoom-in; }
 .g-item img { width: 100%; height: auto; transition: transform .5s var(--ease-out); }
 .g-item:hover img { transform: scale(1.03); }
+.g-credit { margin-top: 8px; font-size: var(--step-small); line-height: 1.4; color: var(--muted); }
 .lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(42, 32, 36, .97); color: var(--bg); }
 .lightbox::backdrop { background: rgba(42, 32, 36, .6); }
 .lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .lb-top { display: flex; justify-content: flex-end; padding: 10px var(--m); }
-.lb-fig { display: grid; place-items: center; min-height: 0; margin: 0; padding: 0 var(--m); }
+.lb-fig { display: grid; place-items: center; align-content: center; min-height: 0; margin: 0; padding: 0 var(--m); }
+.lb-credit { margin-top: 12px; font-size: 15px; color: var(--inv-muted); text-align: center; }
+.lb-fig:has(.lb-credit:not([hidden])) .lb-img { max-height: calc(100dvh - 186px); }
 .lb-img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 150px); object-fit: contain; }
 .lightbox.lb-blush .lb-img { background: var(--blush); }
 .lb-bar { display: flex; justify-content: center; align-items: center; gap: 28px; padding: 10px var(--m) 20px; }
@@ -579,7 +595,9 @@ main { position: relative; z-index: 1; background: var(--bg); }
   .sched-frame { min-height: 1100px; }
   .g-grid { columns: 2 140px; column-gap: 12px; padding: 0 12px 88px; }
   .g-grid li { margin-bottom: 12px; }
-  .cta-band { padding: 88px 20px; }
+  .cta-band { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 88px 20px; }
+  .cta-copy { display: grid; justify-items: center; }
+  .cta-figure { width: min(64vw, 280px); margin-top: 72px; }
   .lb-bar { gap: 18px; }
   .book-photos { padding: 0 12px 24px; }
   .bp-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
