@@ -38,7 +38,7 @@ figure { margin: 0; }
 .skip { position: absolute; left: 16px; top: -60px; z-index: 50; background: var(--gold); color: var(--ink); padding: 12px 18px; border-radius: 999px; font-weight: 500; }
 .skip:focus { top: 12px; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.restock :focus-visible, .band-run :focus-visible, .planner :focus-visible, .call :focus-visible, .ask-more :focus-visible { outline-color: var(--night); }
+.restock :focus-visible, .band-list :focus-visible, .planner :focus-visible, .call :focus-visible, .ask-more :focus-visible { outline-color: var(--night); }
 ::selection { background: var(--gold); color: var(--ink); }
 
 /* Buttons and links: one shape, fully round. */
@@ -165,65 +165,31 @@ figure { margin: 0; }
   .panel { width: 78%; }
 }
 
-/* ------------------------------------------------------------ Restock: one frame, three distances */
-.restock { position: relative; height: 260svh; background: var(--ice); color: var(--ink); }
-.flavours {
-  position: absolute; left: var(--m); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none;
-  font-family: var(--display); font-size: var(--step-head); line-height: 1; color: var(--night);
+/* ------------------------------------------------------------ Restock: their own poster, whole */
+.restock {
+  background: var(--ice); color: var(--ink); padding: var(--section) var(--m);
+  display: grid; grid-template-columns: 1fr minmax(0, 34vw); gap: 6vw; align-items: center;
 }
-@media (max-width: 1099px) { .flavours { display: none; } }
-.restock-pin {
-  position: sticky; top: var(--hh); height: calc(100svh - var(--hh)); min-height: 560px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--m);
-}
-.rt { font-family: var(--display); font-size: var(--step-head); line-height: 0.92; text-align: center; letter-spacing: -0.01em; white-space: nowrap; }
-.rt-a { margin-bottom: 14px; }
-.rt-b { margin-top: 14px; }
-.zoom-frame {
-  position: relative; z-index: 1; height: min(58svh, 640px); aspect-ratio: 2 / 3;
-  overflow: hidden; border-radius: 4px; background: var(--night);
-}
-.zoom-frame img {
-  width: 100%; height: 100%; object-fit: cover;
-  transform-origin: var(--ox, 50%) var(--oy, 50%); transform: scale(var(--zs, 1));
-  transition: transform 800ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-.restock-pin[data-stage="2"] .zoom-frame img { --zs: 1.5; --ox: 50%; --oy: 62%; }
-.restock-pin[data-stage="3"] .zoom-frame img { --zs: 2.1; --ox: 88%; --oy: 76%; }
-.zoom-cap {
-  position: absolute; left: calc(50% + min(58svh, 640px) / 3 + 40px); top: 50%; transform: translateY(-50%);
-  max-width: 28ch; display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
-}
-.zoom-cap p { font-size: var(--step-lead); line-height: 1.4; }
-.js .restock-pin[data-stage] .rt-b, .js .restock-pin[data-stage] .zoom-cap { opacity: 0; transform: translateY(18px); transition: opacity 500ms ease-out, transform 500ms ease-out; }
-.js .restock-pin[data-stage] .zoom-cap { transform: translateY(calc(-50% + 18px)); }
-.js .restock-pin[data-stage="2"] .rt-b, .js .restock-pin[data-stage="3"] .rt-b { opacity: 1; transform: none; }
-.js .restock-pin[data-stage="3"] .zoom-cap { opacity: 1; transform: translateY(-50%); }
-.zoom-marks { position: absolute; inset: 0; pointer-events: none; }
-.zoom-marks span { position: absolute; left: 0; width: 1px; height: 80svh; }
-.zoom-marks span:nth-child(1) { top: 0; }
-.zoom-marks span:nth-child(2) { top: 80svh; }
-.zoom-marks span:nth-child(3) { top: 160svh; height: 100svh; }
-@media (max-width: 1099px) {
-  .zoom-cap { position: static; transform: none; margin-top: 18px; align-items: center; text-align: center; }
-  .js .restock-pin[data-stage] .zoom-cap { transform: translateY(18px); }
-  .js .restock-pin[data-stage="3"] .zoom-cap { transform: none; }
-  .zoom-frame { height: min(46svh, 560px); }
-  .zoom-cap p { font-size: var(--step-body); }
+.restock h2 { font-size: var(--step-head); line-height: 0.98; max-width: 10ch; }
+.flavours { margin: 26px 0 0; padding: 0; list-style: none; font-family: var(--display); font-size: var(--step-head); line-height: 1; color: var(--royal); }
+.restock-text > p { margin-top: 26px; max-width: 32ch; font-size: var(--step-lead); line-height: 1.4; }
+.restock-pic img { width: 100%; height: auto; border-radius: 4px; }
+@media (max-width: 899px) {
+  .restock { grid-template-columns: 1fr; gap: 40px; }
+  .restock-pic { max-width: 460px; }
 }
 
-/* ------------------------------------------------------------ Band: the beers, running */
+/* ------------------------------------------------------------ Band: the beers, all at once */
 .band { background: var(--night); }
-.band-run { background: var(--gold); color: var(--ink); height: 34vh; min-height: 200px; display: flex; align-items: center; overflow: hidden; }
-.band-track { display: flex; align-items: center; width: max-content; animation: run 40s linear infinite; }
-.band-track .name { font-family: var(--display); font-size: var(--step-pin); line-height: 1; white-space: nowrap; }
-.band-track .dot { width: 0.26em; height: 0.26em; font-size: var(--step-pin); margin: 0 0.45em; border-radius: 50%; background: currentColor; flex: none; }
-@keyframes run { to { transform: translateX(-50%); } }
+.band-list {
+  margin: 0; padding: clamp(40px, 5vw, 72px) var(--m); list-style: none; background: var(--gold); color: var(--ink);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.08em 0.45em;
+  font-family: var(--display); font-size: var(--step-head); line-height: 1.05;
+}
+.band-list li { white-space: nowrap; }
+.band-list li:nth-child(even) { color: var(--royal); }
 .band-note { padding: 28px var(--m) 0; max-width: 60ch; font-size: var(--step-body); }
 .band-note a { color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-@media (max-width: 899px) {
-  .band-run { height: 22vh; min-height: 150px; }
-}
 
 /* ------------------------------------------------------------ Find */
 .find {
@@ -326,7 +292,7 @@ input[type="range"] { width: 100%; margin-top: 12px; accent-color: var(--night);
 .steps h2 { font-size: var(--step-head); line-height: 0.98; }
 .steps ol { margin: 36px 0 0; padding-left: 1.4em; display: grid; gap: 18px; max-width: 40ch; font-size: var(--step-lead); line-height: 1.4; }
 .steps li::marker { font-family: var(--display); color: var(--gold); }
-.steps li, .panel p, .zoom-cap p, .moon-line { text-wrap: pretty; }
+.steps li, .panel p, .restock-text > p, .moon-line { text-wrap: pretty; }
 
 /* Visit */
 .visit-main { display: grid; grid-template-columns: 1fr 1.05fr; gap: 6vw; padding: clamp(48px, 5vw, 80px) var(--m) var(--section); align-items: start; }
@@ -375,7 +341,6 @@ input[type="range"] { width: 100%; margin-top: 12px; accent-color: var(--night);
 /* ------------------------------------------------------------ Motion helpers */
 .motion [data-rise] { opacity: 0; transform: translateY(26px); }
 @media (prefers-reduced-motion: reduce) {
-  .band-track { animation: none; }
-  .reel-track.go, .zoom-frame img { transition: none; }
+  .reel-track.go { transition: none; }
   .motion [data-rise] { opacity: 1; transform: none; }
 }

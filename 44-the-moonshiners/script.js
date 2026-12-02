@@ -1,4 +1,4 @@
-/* The Moonshiners (sample #44): opening hours, tonight's real moon, the hero reel, the Kalik zoom,
+/* The Moonshiners (sample #44): opening hours, tonight's real moon, the hero reel,
    the party planner, fitted names and the motion layer. Everything works without it. */
 (() => {
   const root = document.documentElement;
@@ -145,17 +145,6 @@
     start();
   }
 
-  /* ---------------------------------------------------------------- Kalik: one frame, three distances */
-  const zoom = document.querySelector("[data-zoom]");
-  if (zoom) {
-    zoom.dataset.stage = "1";
-    const marks = $$("[data-mark]");
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) zoom.dataset.stage = e.target.dataset.mark; });
-    }, { rootMargin: "-50% 0px -50% 0px" });
-    marks.forEach((m) => io.observe(m));
-  }
-
   /* ---------------------------------------------------------------- Party planner */
   const form = document.querySelector("[data-planner]");
   if (form) {
@@ -227,7 +216,7 @@
     }
     gsap.from(".page-head .lead, .page-head .actions", { y: 22, opacity: 0, duration: 0.8, ease: "power2.out", stagger: 0.08, delay: 0.3 });
     // The parts of every other section get their own entrance too: rows, fields, hours, credits.
-    $$(".group-title, .lineup tr, .field, .total, .planner-out .small, .hours div, .call-corners p, .credit-list li, .band-note, .visit-text > p, .visit-text > h2, .photo-band figcaption, .chart figcaption, .call-say")
+    $$(".band-list li, .flavours li, .group-title, .lineup tr, .field, .total, .planner-out .small, .hours div, .call-corners p, .credit-list li, .band-note, .visit-text > p, .visit-text > h2, .photo-band figcaption, .chart figcaption, .call-say")
       .filter((el) => !el.closest(".hero, .night-pin, .restock, [data-rise]"))
       .forEach((el) => el.setAttribute("data-rise", ""));
     // Every block rises once as it comes in.
