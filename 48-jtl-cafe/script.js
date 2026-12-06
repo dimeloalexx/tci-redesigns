@@ -1,8 +1,9 @@
-/* JTL Cafe concept (#48).
-   1. The box: the first screen is a JTL kraft box. Its lid, sealed with the JTL sticker and labelled
+/* Kofta TCI concept (#48, formerly JTL Cafe).
+   1. The box: the first screen is a kraft takeout box. Its lid, sealed with the Kofta sticker and labelled
       in marker, lifts off to show the food. "Open the next box" lands a new lid, writes the next
       dish on it and lifts it again. Works with CSS classes alone, so it never depends on GSAP.
-   2. Lobster season: counts the real days left (Aug 1 - Mar 31) in Turks and Caicos time.
+   2. Build your order: dish, size, side, extra, how many and pick-up time from Celia's own menu;
+      shows the total and writes the WhatsApp message to her. Without script, the button still opens WhatsApp.
    3. Motion (GSAP + ScrollTrigger + SplitText), skipped when the visitor prefers reduced motion. */
 (() => {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -71,32 +72,74 @@
     box.addEventListener("click", open);
   }
 
-  /* 2. Lobster season, in Turks and Caicos time */
-  const lob = document.querySelector("[data-lobster]");
-  if (lob) {
-    const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Grand_Turk", year: "numeric", month: "2-digit", day: "2-digit" })
-      .format(new Date()).split("-").map(Number);
-    const [y, m, d] = ymd;
-    const today = Date.UTC(y, m - 1, d);
-    const DAY = 864e5;
-    const num = lob.querySelector("[data-num]");
-    const unit = lob.querySelector(".lob-unit");
-    const head = lob.querySelector(".lob-h");
-    const btn = lob.querySelector(".pill");
-    if (m >= 8 || m <= 3) {
-      const end = Date.UTC(m >= 8 ? y + 1 : y, 2, 31);
-      const left = Math.round((end - today) / DAY);
-      num.textContent = left;
-      if (left === 0) unit.textContent = "Last day of the season for the Crack Lobster Burger";
-      else if (left === 1) unit.textContent = "day left to get the Crack Lobster Burger";
-    } else {
-      const back = Date.UTC(y, 7, 1);
-      num.textContent = Math.round((back - today) / DAY);
-      head.textContent = "Lobster's back August 1";
-      unit.textContent = "days until the Crack Lobster Burger is back";
-      btn.href = "menu.html";
-      btn.querySelector("span").textContent = "See what's on now";
+  /* 2. Build your order */
+  const form = document.querySelector(".ticket[data-order]");
+  if (form) {
+    const D = JSON.parse(form.dataset.order);
+    const $ = q => form.querySelector(q);
+    const sel = $(".o-dish"), sizeSet = $(".o-size"), sideSet = $(".o-side"), withP = $(".o-with");
+    const extra = $(".o-extra"), extraBox = extra.querySelector("input"), extraTxt = extra.querySelector("span");
+    const nOut = $(".o-n"), minus = $(".o-minus"), plus = $(".o-plus"), time = $(".o-time");
+    const line = $(".o-line"), total = $(".o-total"), send = $(".o-send");
+    let n = 1;
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const chips = (set, name, opts) => {
+      const box = set.querySelector(".o-chips");
+      box.textContent = "";
+      opts.forEach((o, k) => {
+        const lab = document.createElement("label");
+        lab.className = "o-chip";
+        const inp = document.createElement("input");
+        inp.type = "radio"; inp.name = name; inp.value = k; inp.checked = k === 0;
+        const sp = document.createElement("span");
+        sp.textContent = o;
+        lab.append(inp, sp);
+        box.append(lab);
+      });
+      set.hidden = !opts.length;
+    };
+    const picked = set => { const c = set.querySelector("input:checked"); return c ? +c.value : 0; };
+    const clock = v => {
+      if (!v) return "";
+      let [h, m] = v.split(":").map(Number);
+      const ap = h >= 12 ? "p.m." : "a.m.";
+      h = h % 12 || 12;
+      return `${h}:${String(m).padStart(2, "0")} ${ap}`;
+    };
+    function update() {
+      const d = D.dishes[sel.value];
+      let price = d.p || 0, desc = d.n;
+      if (d.size) { const z = d.size[picked(sizeSet)]; price = z[1]; desc += ` (${z[0].toLowerCase()})`; }
+      if (d.side) desc += `, with ${d.side[picked(sideSet)]}`;
+      else if (d.with) desc += `, with ${d.with}`;
+      if (d.extra && extraBox.checked) { price += d.extra[1]; desc += `, plus ${d.extra[0].replace(/^add /i, "").toLowerCase()}`; }
+      const sum = price * n;
+      const when = clock(time.value);
+      line.textContent = `${n} × ${desc}`;
+      total.textContent = `$${sum}`;
+      nOut.textContent = n;
+      minus.disabled = n <= 1;
+      plus.disabled = n >= 20;
+      const msg = `${D.hi}I'd like to order ${n} × ${desc}. ${when ? `I'll pick it up at ${when}` : "I'll pick it up as soon as it's ready."} Total $${sum}.`;
+      send.href = `https://wa.me/${D.phone}?text=${encodeURIComponent(msg)}`;
     }
+    function setDish() {
+      const d = D.dishes[sel.value];
+      chips(sizeSet, "o-size", d.size ? d.size.map(([l, p]) => `${l} $${p}`) : []);
+      chips(sideSet, "o-side", d.side ? d.side.map(cap) : []);
+      withP.hidden = !d.with;
+      if (d.with) withP.textContent = `Comes with ${d.with}.`;
+      extra.hidden = !d.extra;
+      extraBox.checked = false;
+      if (d.extra) extraTxt.textContent = `${d.extra[0]} (+$${d.extra[1]})`;
+      update();
+    }
+    sel.addEventListener("change", setDish);
+    form.addEventListener("change", e => { if (e.target !== sel) update(); });
+    time.addEventListener("input", update);
+    minus.addEventListener("click", () => { if (n > 1) { n -= 1; update(); } });
+    plus.addEventListener("click", () => { if (n < 20) { n += 1; update(); } });
+    setDish();
   }
 
   /* 3. Motion */
@@ -118,10 +161,10 @@
   gsap.from(".hero .lead, .hero .btns, .facts li, .pg-head .lead, .pg-head .btns, .jump a, .addr", { y: 22, autoAlpha: 0, duration: .7, ease: "power3.out", stagger: .07, delay: .3 });
   gsap.from(".box", { y: 46, rotation: -3, autoAlpha: 0, duration: 1, ease: "power3.out", delay: .05 });
   gsap.from(".box-cap", { y: 18, autoAlpha: 0, duration: .7, ease: "power3.out", delay: .55 });
-  gsap.from(".pg-board, .pg-plate", { y: 50, rotation: 8, autoAlpha: 0, duration: 1.1, ease: "power3.out", delay: .2 });
+  gsap.from(".pg-badge", { y: 40, rotation: 40, scale: .8, autoAlpha: 0, duration: 1.1, ease: "back.out(1.4)", delay: .2 });
 
   // Every section's parts come in as it arrives: heading, text, then pictures
-  const parts = gsap.utils.toArray(".sec-head > *, .spread .sp, .lob-copy > *, .days-h, .day, .chef-copy > *, .rate > *, .where > *, .grp-list h2, .grp-note, .grp li, .grp-pic, .pl, .plan-grid > *, .spot li, .map, .hr-card, .reach li, .cr li, .more, .foot > *");
+  const parts = gsap.utils.toArray(".sec-head > *, .spread .sp, .order-copy > *, .order-facts li, .ticket, .chef-copy > *, .rate > *, .where > *, .grp-list h2, .grp-note, .grp li, .grp-pic, .sides h3, .spot li, .map, .hr-card, .reach li, .wait-grid .sp, .more, .foot > *");
   gsap.set(parts, { autoAlpha: 0, y: 28 });
   ScrollTrigger.batch(parts, {
     start: "top 90%",
@@ -136,19 +179,9 @@
   }));
 
   // Photos settle as they come up
-  gsap.utils.toArray(".sp img, .chef-pic img, .grp-pic img, .pl img").forEach(im => gsap.fromTo(im, { scale: 1.12 }, {
+  gsap.utils.toArray(".sp img, .chef-pic img, .grp-pic img").forEach(im => gsap.fromTo(im, { scale: 1.12 }, {
     scale: 1, ease: "none", scrollTrigger: { trigger: im, start: "top bottom", end: "center 55%", scrub: .6 },
   }));
 
-  // The board swings into place, and the days left roll up
-  const board = document.querySelector(".lob-board");
-  if (board) gsap.fromTo(board, { rotation: 9, y: 70 }, { rotation: 2.5, y: 0, ease: "none", scrollTrigger: { trigger: board, start: "top bottom", end: "center center", scrub: .7 } });
-  const num = document.querySelector("[data-num]");
-  if (num) {
-    const target = parseInt(num.textContent, 10) || 0;
-    const o = { v: 0 };
-    num.textContent = "0";
-    gsap.to(o, { v: target, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: num, start: "top 88%", once: true }, onUpdate: () => { num.textContent = Math.round(o.v); } });
-  }
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
