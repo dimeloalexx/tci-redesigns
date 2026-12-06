@@ -182,14 +182,16 @@
     const q = finder.querySelector("input");
     const count = finder.querySelector("[data-find-count]");
     const groups = $$(".group");
-    const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\d)\s*(ml|l|oz)\b/g, "$1$2");
-    const KEYS = { local: "local turks caicos", beer: "beer", wine: "wine", red: "wine", bubbles: "wine sparkling bubbles", liqueurs: "liqueur" };
+    // Accents off, sizes joined ("1 L" -> "1l"), punctuation to spaces; words match from their start,
+    // so "mini" finds the minis and not "Dominican".
+    const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\d)\s*(ml|l|oz)\b/g, "$1$2").replace(/[^a-z0-9]+/g, " ");
+    const KEYS = { local: "local turks caicos", beer: "beer", wine: "wine", red: "wine", bubbles: "wine sparkling bubbles", liqueurs: "liqueur", minis: "mini minis flask flasks small" };
     const rows = $$(".lineup tbody tr").map((tr) => {
       const own = $$("th, td:not(.tag)", tr).map((c) => c.textContent).join(" ");
       let extra = KEYS[tr.closest(".group").id] || "";
       if (/scotch|bourbon|whiske?y/i.test(own)) extra += " whisky whiskey";
       if (/cognac/i.test(own)) extra += " brandy";
-      return { tr, text: fold(own + " " + extra) };
+      return { tr, text: " " + fold(own + " " + extra) };
     });
     const wa = (msg) => "https://wa.me/16492312755?text=" + encodeURIComponent("Hi! I found you on your website. " + msg).replace(/[!'()*]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase());
     let opened = false;
@@ -197,7 +199,7 @@
       const typed = q.value.trim();
       const words = fold(typed).split(/\s+/).filter(Boolean);
       let n = 0;
-      rows.forEach((r) => { const hit = words.every((w) => r.text.includes(w)); r.tr.hidden = !hit; if (hit) n += 1; });
+      rows.forEach((r) => { const hit = words.every((w) => r.text.includes(" " + w)); r.tr.hidden = !hit; if (hit) n += 1; });
       groups.forEach((g) => { g.hidden = !$$("tbody tr", g).some((tr) => !tr.hidden); });
       count.textContent = "";
       if (words.length && n) count.textContent = `${n} ${n === 1 ? "bottle matches" : "bottles match"} \u201c${typed}\u201d.`;
@@ -262,11 +264,19 @@
     $$(".band-list li, .flavours li, .group-title, .group-note, .lineup tr, .ledge li, .field, .total, .planner-out .small, .hours div, .call-corners p, .credit-list li, .band-note, .visit-text > p, .visit-text > h2, .photo-band figcaption, .chart figcaption, .call-say")
       .filter((el) => !el.closest(".hero, .night-pin, .restock, [data-rise]"))
       .forEach((el) => el.setAttribute("data-rise", ""));
-    // Every block rises once as it comes in.
+    // Every block rises once as it comes in. A jump far down (drinks.html#minis) hands over every block
+    // passed on the way: those above the screen just show. The ones on screen wait by their height on it,
+    // so the higher one always starts first, whatever batch it came in (a title never slides over its note).
     ScrollTrigger.batch("[data-rise]", {
       start: "top 88%",
       once: true,
-      onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.08, overwrite: true }),
+      onEnter: (els) => {
+        const past = els.filter((el) => el.getBoundingClientRect().bottom <= 0);
+        const seen = els.filter((el) => el.getBoundingClientRect().bottom > 0);
+        if (past.length) gsap.set(past, { opacity: 1, y: 0, overwrite: true });
+        if (seen.length) gsap.to(seen, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", overwrite: true,
+          stagger: (i, el) => Math.max(0, el.getBoundingClientRect().top / innerHeight) * 0.45 });
+      },
     });
     // The night title arrives, then the pictures drift slowly as they pass.
     $$(".night-title").forEach((t) => gsap.from(t, { y: 40, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: t, start: "top 85%", once: true } }));

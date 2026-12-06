@@ -284,11 +284,13 @@ figcaption { margin-top: 10px; font-size: var(--step-small); color: var(--soft);
 }
 .shelf-nav a:hover { background: var(--gold); color: var(--ink); }
 @media (max-width: 699px) { .shelf-nav a { min-height: 40px; padding: 0 14px; font-size: 0.9375rem; } }
+@media (min-width: 1260px) { .shelf-nav a { padding: 0 12px; font-size: 1.0625rem; } }
 .lineups { background: var(--night); padding-bottom: 72px; }
 .group { padding-bottom: 56px; scroll-margin-top: 72px; }
 .group-pic { height: min(33.3vw, 62vh); overflow: hidden; background: var(--deep); }
 .group-pic img { width: 100%; height: 100%; object-fit: cover; }
 .group-pic.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; height: min(41.6vw, 62vh); }
+.group-pic.wide { height: min(20.6vw, 46vh); }
 .group-title { color: var(--gold); font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3rem); line-height: 1.02; padding: 48px var(--m) 0; }
 .group-note { padding: 12px var(--m) 0; max-width: 62ch; color: var(--soft); }
 .lineup { width: calc(100% - 2 * var(--m)); margin: 22px var(--m) 0; border-collapse: collapse; font-size: var(--step-body); line-height: 1.4; }
@@ -313,11 +315,12 @@ figcaption { margin-top: 10px; font-size: var(--step-small); color: var(--soft);
   .lineup tr { display: block; position: relative; min-height: 56px; padding: 8px 100px 8px 0; }
   .lineup th { display: block; width: auto; padding: 0; }
   .lineup td:nth-child(2), .lineup td:nth-child(3) { display: inline; width: auto; padding: 0; font-size: var(--step-small); white-space: normal; }
-  .lineup td:nth-child(3) { margin-left: 8px; }
+  .lineup td:nth-child(3) { margin-left: 8px; white-space: nowrap; }
   .lineup .tag { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: auto; padding: 0; }
   .tag .px { min-width: 4.6em; }
   .group-pic { height: 56.25vw; }
   .group-pic.trio { height: 75vw; }
+  .group-pic.wide { height: 41.6vw; }
 }
 .ask-more { background: var(--ice); color: var(--ink); padding: var(--section) var(--m); display: grid; gap: 22px; justify-items: start; }
 .ask-more h2 { font-size: var(--step-head); line-height: 0.98; }
