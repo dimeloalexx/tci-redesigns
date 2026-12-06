@@ -1,5 +1,5 @@
 /* The Moonshiners (sample #44): opening hours, tonight's real moon, the hero reel,
-   the party planner, fitted names and the motion layer. Everything works without it. */
+   the party planner, the bottle finder, fitted names and the motion layer. Everything works without it. */
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,6 +175,49 @@
     calc();
   }
 
+  /* ---------------------------------------------------------------- Find a bottle (drinks page) */
+  const finder = document.querySelector("[data-finder]");
+  if (finder) {
+    finder.hidden = false;
+    const q = finder.querySelector("input");
+    const count = finder.querySelector("[data-find-count]");
+    const groups = $$(".group");
+    const fold = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(\d)\s*(ml|l|oz)\b/g, "$1$2");
+    const KEYS = { local: "local turks caicos", beer: "beer", wine: "wine", red: "wine", bubbles: "wine sparkling bubbles", liqueurs: "liqueur" };
+    const rows = $$(".lineup tbody tr").map((tr) => {
+      const own = $$("th, td:not(.tag)", tr).map((c) => c.textContent).join(" ");
+      let extra = KEYS[tr.closest(".group").id] || "";
+      if (/scotch|bourbon|whiske?y/i.test(own)) extra += " whisky whiskey";
+      if (/cognac/i.test(own)) extra += " brandy";
+      return { tr, text: fold(own + " " + extra) };
+    });
+    const wa = (msg) => "https://wa.me/16492312755?text=" + encodeURIComponent("Hi! I found you on your website. " + msg).replace(/[!'()*]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase());
+    let opened = false;
+    const run = () => {
+      const typed = q.value.trim();
+      const words = fold(typed).split(/\s+/).filter(Boolean);
+      let n = 0;
+      rows.forEach((r) => { const hit = words.every((w) => r.text.includes(w)); r.tr.hidden = !hit; if (hit) n += 1; });
+      groups.forEach((g) => { g.hidden = !$$("tbody tr", g).some((tr) => !tr.hidden); });
+      count.textContent = "";
+      if (words.length && n) count.textContent = `${n} ${n === 1 ? "bottle matches" : "bottles match"} \u201c${typed}\u201d.`;
+      else if (words.length) {
+        const a = document.createElement("a");
+        a.href = wa(`Do you have ${typed}?`);
+        a.textContent = "Ask us if it's in";
+        count.append("Nothing on our tags matches that. ", a, ".");
+      }
+      if (!opened && window.gsap && root.classList.contains("motion")) {
+        window.gsap.set(".lineup tr, .group-title, .group-note", { opacity: 1, y: 0 });
+        opened = true;
+      }
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    };
+    q.addEventListener("input", run);
+    finder.addEventListener("submit", (e) => { e.preventDefault(); q.blur(); });
+    $$(".shelf-nav a").forEach((a) => a.addEventListener("click", () => { if (q.value) { q.value = ""; run(); } }));
+  }
+
   /* ---------------------------------------------------------------- Fitted names (never cut) */
   const fits = $$(".fit");
   const fit = () => fits.forEach((el) => {
@@ -216,7 +259,7 @@
     }
     gsap.from(".page-head .lead, .page-head .actions", { y: 22, opacity: 0, duration: 0.8, ease: "power2.out", stagger: 0.08, delay: 0.3 });
     // The parts of every other section get their own entrance too: rows, fields, hours, credits.
-    $$(".band-list li, .flavours li, .group-title, .lineup tr, .field, .total, .planner-out .small, .hours div, .call-corners p, .credit-list li, .band-note, .visit-text > p, .visit-text > h2, .photo-band figcaption, .chart figcaption, .call-say")
+    $$(".band-list li, .flavours li, .group-title, .group-note, .lineup tr, .ledge li, .field, .total, .planner-out .small, .hours div, .call-corners p, .credit-list li, .band-note, .visit-text > p, .visit-text > h2, .photo-band figcaption, .chart figcaption, .call-say")
       .filter((el) => !el.closest(".hero, .night-pin, .restock, [data-rise]"))
       .forEach((el) => el.setAttribute("data-rise", ""));
     // Every block rises once as it comes in.
@@ -228,7 +271,7 @@
     // The night title arrives, then the pictures drift slowly as they pass.
     $$(".night-title").forEach((t) => gsap.from(t, { y: 40, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: t, start: "top 85%", once: true } }));
     $$(".credit-list img").forEach((img, n) => gsap.from(img, { scale: 0.86, opacity: 0, duration: 0.7, ease: "power2.out", delay: 0.05 * n, scrollTrigger: { trigger: img, start: "top 92%", once: true } }));
-    $$(".panel-pic img, .group-pic img, .chart img, .photo-band img").forEach((img) => {
+    $$(".panel-pic img, .group-pic img, .chart img, .photo-band img, .photo-pair img").forEach((img) => {
       gsap.fromTo(img, { scale: 1.12 }, { scale: 1, ease: "none", scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
     });
     // Planner totals and footer name.
