@@ -65,7 +65,7 @@ main :focus-visible { outline-color: var(--sign); }
 /* ---------- hero: the door sign as a monument ---------- */
 .hero {
   position: relative; z-index: 1; overflow: hidden; background: var(--sign); color: var(--paper);
-  min-height: 100svh; display: grid; grid-template-rows: auto 1fr;
+  min-height: 100svh; display: grid; grid-template-rows: auto auto 1fr;
 }
 .hero-sub { min-height: 86svh; }
 .bar {
@@ -108,12 +108,14 @@ main :focus-visible { outline-color: var(--sign); }
 .fire.lit .fire-clip { outline: 4px solid var(--gold); outline-offset: -4px; }
 
 .monument {
-  position: absolute; z-index: 1; left: -8vw; bottom: -0.07em; margin: 0;
+  /* The whole word, always: --fit is the word's ink width in em (measured in Bebas Neue), so the
+     size below fills the page margin to margin, but never taller than the screen leaves room for. */
+  position: relative; z-index: 1; align-self: end; margin: 32px 0 -0.06em; padding: 0 var(--m);
   font-family: var(--display); font-weight: 400; color: var(--gold); white-space: nowrap;
-  font-size: clamp(360px, 49vw, 980px); line-height: .8; letter-spacing: -0.045em;
-  transform-origin: 40% 100%; pointer-events: none; user-select: none;
+  font-size: min(calc((100vw - 2 * var(--m)) / var(--fit, 2.1)), calc((100svh - 340px) * 1.25));
+  line-height: .8; letter-spacing: -0.045em;
+  transform-origin: var(--m) 100%; pointer-events: none; user-select: none;
 }
-.hero-sub .monument { font-size: clamp(280px, 37vw, 760px); }
 
 /* ---------- intro: narrow column on the cream wall ---------- */
 .page { position: relative; z-index: 1; background: var(--cream); }
@@ -276,12 +278,12 @@ a:hover .arrow { transform: translateX(4px); }
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease), background-color .18s;
 }
 .show-order .float-order { opacity: 1; transform: none; pointer-events: auto; }
+@media (min-width: 901px) { .float-order { display: none; } }
 .float-order:hover { background: var(--sign); }
 .float-order:active { transform: scale(.97); }
 .slip-wrap { margin-top: 0; }
 .why { padding-bottom: var(--gap); }
 .hero-mini { min-height: 62svh; }
-.hero-mini .monument { font-size: clamp(260px, 34vw, 700px); }
 .credits-note { margin-top: 40px; max-width: 64ch; color: var(--soft); }
 
 /* credits */
@@ -306,7 +308,9 @@ a:hover .arrow { transform: translateX(4px); }
   .intro .col { grid-column: 1 / span 6; }
   .hero-top { grid-template-columns: 1fr; }
   .fire { justify-self: start; }
-  .monument { position: relative; left: -4vw; bottom: auto; align-self: end; margin: 152px 0 -0.07em; }
+  .bar { order: -2; }
+  .monument { order: -1; align-self: start; margin: 8px 0 0; font-size: calc((100vw - 2 * var(--m)) / var(--fit, 2.1)); transform-origin: var(--m) 0; }
+  .hero-top { padding-top: 32px; padding-bottom: 48px; }
   .rows { grid-column: 5 / -1; }
   .list-word { grid-column: 4; }
   .list-more { grid-column: 5 / -1; }
@@ -326,19 +330,15 @@ a:hover .arrow { transform: translateX(4px); }
   .nav.open { position: absolute; top: 64px; right: 20px; flex-direction: column; align-items: flex-end; background: var(--sign-2); padding: 12px 20px 16px; gap: 2px; }
   .nav.open a:not(.btn), .nav.open .btn { display: inline-flex; }
   .nav.open { top: 10px; right: 8px; padding-top: 8px; }
-  .hero-top { width: 47%; padding: 28px 0 0 20px; gap: 22px; }
-  .hero-line { font-size: 1.0625rem; margin-bottom: 18px; }
+  .hero-top { padding: 24px 20px 40px; gap: 24px; }
+  .hero-line { font-size: 1.1875rem; margin-bottom: 18px; }
   .hero-top .btn { width: 100%; padding: 14px 8px; font-size: 1.25rem; }
-  .fire { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
-  .fire-clip { grid-row: auto; width: 100%; }
+  .fire { grid-template-columns: 112px minmax(0, 1fr); padding: 14px; gap: 10px 14px; width: 100%; }
+  .fire-clip { width: 112px; }
   .fire-state { font-size: 1.0625rem; }
   .fire-when { font-size: 1rem; }
-  .week { flex-wrap: wrap; gap: 4px; }
-  .week li { width: 24px; height: 32px; font-size: 1rem; }
-  .monument, .hero-sub .monument {
-    position: absolute; margin: 0; writing-mode: vertical-rl; left: auto; right: -0.18em; bottom: auto; top: 84px;
-    font-size: 94vw; line-height: .8; transform-origin: 100% 0; animation: none; z-index: 3;
-  }
+  .week { gap: 3px; }
+  .week li { width: 22px; height: 30px; font-size: 1rem; }
   .intro { padding: 72px 20px 96px; }
   .intro { display: block; }
   .intro .col { width: 86%; margin-left: 0; }
@@ -392,8 +392,7 @@ a:hover .arrow { transform: translateX(4px); }
   .mapside img.tall { width: 70%; }
   .credits { padding: 72px 20px; }
   .hero-mini { min-height: 0; grid-template-rows: auto auto auto; }
-  .hero-mini .hero-top { width: auto; padding-right: 20px; }
-  .hero-mini .monument { position: relative; writing-mode: horizontal-tb; top: auto; right: auto; left: -2vw; font-size: 40vw; margin: 32px 0 -0.07em; transform-origin: 0 100%; }
+
   .credits li { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
   .credits li img { width: 72px; height: 90px; }
 }
