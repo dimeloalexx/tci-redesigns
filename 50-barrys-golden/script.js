@@ -116,6 +116,22 @@
     onScroll();
   }
 
+  // The order button follows once the first screen has gone.
+  var heroEl = document.querySelector(".hero"), floatBtn = document.querySelector(".float-order");
+  // It steps aside again where the page already ends in its own order rows and footer.
+  var endEl = document.querySelector(".rowsx") || document.querySelector(".foot");
+  function placeOrder() {
+    var past = heroEl.getBoundingClientRect().bottom < 0;
+    var atEnd = endEl && endEl.getBoundingClientRect().top < window.innerHeight;
+    document.documentElement.classList.toggle("show-order", past && !atEnd);
+  }
+  if (heroEl && floatBtn) {
+    var placing = false;
+    window.addEventListener("scroll", function () { if (!placing) { placing = true; requestAnimationFrame(function () { placeOrder(); placing = false; }); } }, { passive: true });
+    window.addEventListener("resize", placeOrder);
+    placeOrder();
+  }
+
   // Moving pictures: play only while on screen; never under reduced motion.
   document.querySelectorAll("video[data-loop]").forEach(function (v) {
     if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }

@@ -8,7 +8,7 @@
   --cream-2: #e0dcd1;     /* one tone step down */
   --ink: #0d2237;         /* the navy outline of the sign's letters */
   --soft: #4a5563;
-  --dim: #7a8189;         /* dimmed names in the proof sentence, 3:1 on cream */
+  --dim: #5d646d;         /* dimmed names in the proof sentence, 4.5:1 on cream */
   --paper: #f6f4ee;
 
   --display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
@@ -117,8 +117,11 @@ main :focus-visible { outline-color: var(--sign); }
 
 /* ---------- intro: narrow column on the cream wall ---------- */
 .page { position: relative; z-index: 1; background: var(--cream); }
-.intro { padding: var(--gap) var(--m) 160px; }
-.intro .col { width: min(100%, 340px); margin-left: calc(15vw - var(--m)); }
+.intro { padding: var(--gap) var(--m) 160px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 48px var(--m); align-items: end; }
+.intro .col { grid-column: 2 / span 4; max-width: 36ch; }
+.intro-pic { grid-column: 7 / -1; margin: 0; }
+.intro-pic img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.intro-pic figcaption, .wide figcaption { font-size: var(--step-small); color: var(--soft); margin-top: 10px; }
 .intro .col p { color: var(--ink); }
 .intro .col p:first-child { color: var(--ink); font-weight: 500; font-size: var(--step-lead); line-height: 1.32; }
 .intro .col p.quote { color: var(--ink); font-style: italic; }
@@ -162,7 +165,13 @@ a:hover .arrow { transform: translateX(4px); }
 
 /* ---------- proof: names as one sentence ---------- */
 .proof { padding: var(--gap) var(--m); }
-.proof-line { font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.18; max-width: 30em; margin: 0 0 40px; }
+.proof { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--m); align-items: start; }
+.proof > * { grid-column: 8 / -1; }
+.proof > .proof-quote { grid-column: 1 / span 6; grid-row: 1 / span 4; }
+.proof-quote { margin: 0; max-width: 26em; }
+.proof-quote p { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.2; font-style: italic; margin: 0 0 14px; }
+.proof-quote footer { font-size: var(--step-small); color: var(--soft); max-width: 62ch; }
+.proof-line { font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.25; max-width: 34em; margin: 0 0 32px; }
 .proof-line .nm { color: var(--dim); transition: color .4s var(--ease); }
 .proof-line .nm.lit { color: var(--ink); }
 .proof-actions { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
@@ -257,7 +266,18 @@ a:hover .arrow { transform: translateX(4px); }
 .fly .pics figure:first-child img { aspect-ratio: 16 / 9; }
 .fly .pics figure:last-child img { aspect-ratio: 4 / 5; }
 .fly figcaption { font-size: var(--step-small); color: var(--soft); margin-top: 10px; }
-.wideimg { width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; margin-top: 120px; }
+.wide { margin: 120px 0 72px; }
+.wide figcaption { padding: 0 var(--m); }
+.wideimg { width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; }
+.float-order {
+  position: fixed; right: 16px; bottom: 16px; z-index: 20; display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px;
+  background: var(--ink); color: var(--gold); border: 2px solid var(--gold); text-decoration: none;
+  font-family: var(--display); font-size: 1.375rem; letter-spacing: .03em;
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s var(--ease), transform .25s var(--ease), background-color .18s;
+}
+.show-order .float-order { opacity: 1; transform: none; pointer-events: auto; }
+.float-order:hover { background: var(--sign); }
+.float-order:active { transform: scale(.97); }
 .slip-wrap { margin-top: 0; }
 .why { padding-bottom: var(--gap); }
 .hero-mini { min-height: 62svh; }
@@ -283,6 +303,7 @@ a:hover .arrow { transform: translateX(4px); }
 /* ---------- tablet ---------- */
 @media (max-width: 1000px) {
   .hero, .hero-sub { grid-template-rows: auto auto 1fr; min-height: 0; }
+  .intro .col { grid-column: 1 / span 6; }
   .hero-top { grid-template-columns: 1fr; }
   .fire { justify-self: start; }
   .monument { position: relative; left: -4vw; bottom: auto; align-self: end; margin: 152px 0 -0.07em; }
@@ -291,6 +312,8 @@ a:hover .arrow { transform: translateX(4px); }
   .list-more { grid-column: 5 / -1; }
   .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slip-wrap h2, .slip-wrap .intro-s { grid-column: 1 / -1; }
+  .proof { display: block; }
+  .proof-quote { margin-bottom: 56px; }
   .slip { grid-column: 1 / -1; grid-row: auto; }
 }
 
@@ -317,7 +340,9 @@ a:hover .arrow { transform: translateX(4px); }
     font-size: 94vw; line-height: .8; transform-origin: 100% 0; animation: none; z-index: 3;
   }
   .intro { padding: 72px 20px 96px; }
-  .intro .col { width: 78%; margin-left: 0; }
+  .intro { display: block; }
+  .intro .col { width: 86%; margin-left: 0; }
+  .intro-pic { margin-top: 48px; }
   .show h2 { margin: 0 20px 40px; font-size: 1.75rem; }
   .band { flex-wrap: wrap; height: 84svh; min-height: 0; }
   .panel { height: 50%; flex: none; }
@@ -334,7 +359,9 @@ a:hover .arrow { transform: translateX(4px); }
   .list-photo { width: 60%; min-width: 0; margin: 40px 0 0 auto; }
   .list-more { margin-top: 24px; }
   .proof { padding: 96px 20px; }
-  .proof-line { font-size: 1.5rem; }
+  .proof-line { font-size: 1.375rem; }
+  .proof-quote p { font-size: 1.5rem; }
+  .proof-quote { margin-bottom: 44px; }
   .rowsx > * { min-height: 84px; padding: 0 16px 14px; font-size: 9.6vw; }
   .rowsx .hi a { justify-content: space-between; width: 100%; }
   .rowsx .hi .round { width: 56px; height: 56px; }
@@ -357,7 +384,8 @@ a:hover .arrow { transform: translateX(4px); }
   .fly { padding: 96px 20px 0; }
   .fly .pics { display: block; margin-top: 48px; padding-bottom: 96px; }
   .fly .pics figure:last-child { width: 70%; margin: 32px 0 0 auto; }
-  .wideimg { margin-top: 72px; aspect-ratio: 4 / 3; }
+  .wide { margin: 72px 0 40px; }
+  .wideimg { aspect-ratio: 4 / 3; }
   .why { padding-top: 96px; padding-bottom: 96px; }
   .dishes { padding-top: 96px; }
   .mapsec { padding-top: 96px; }
