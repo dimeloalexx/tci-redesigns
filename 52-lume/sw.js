@@ -1,6 +1,6 @@
 // Lume Car Rental concept (#52): makes the site installable and lets the pages open with a weak signal.
 // Network first, always: the saved copy is used only when the phone has no connection.
-const CACHE = "lume-v1";
+const CACHE = "lume-v2";
 const CORE = ["./", "index.html", "cars.html", "delivery.html", "book.html", "style.css?v=1", "script.js?v=1",
   "img/logo-360.webp", "img/icon-192.png", "manifest.webmanifest"];
 

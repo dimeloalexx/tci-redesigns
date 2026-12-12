@@ -1,4 +1,4 @@
-/* Lume Car Rental concept (#52). Direction: the pinned poster. The price stays put while the cars arrive under it.
+/* Lume Car Rental concept (#52). Direction: the poster. The price sits on top while the cars take turns under it.
    Colours from Lume's own logo: its green, its gold and its paper. One face, Chivo, heavy and in capitals for display. */
 :root {
   --paper: #f5f4f2;
@@ -66,55 +66,80 @@ p, li { text-wrap: pretty; }
 }
 .nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
 .fab { display: none; }
-.fab.away { opacity: 0; visibility: hidden; translate: 0 16px; }
+.fab.away, .fab.aside { opacity: 0; visibility: hidden; translate: 0 16px; }
 
 /* ---------------------------------------------------------------- the star from the logo */
 .star { position: absolute; top: -12%; left: 57%; width: 9%; aspect-ratio: 1; fill: var(--gold-deep); pointer-events: none; }
 
-/* ---------------------------------------------------------------- hero: the price stays put, the cars take turns under it */
+/* ---------------------------------------------------------------- hero: the price at the top, the cars take turns under it
+   One screen, no pinning. Each car brings its own ground colour (four layers that cross-fade, so nothing large repaints). */
 .hero { position: relative; }
-.js .hero { height: calc(100svh - var(--hh) + 150svh); }
 .hero-stage {
-  position: sticky; top: var(--hh); height: calc(100svh - var(--hh)); overflow: hidden;
-  background: var(--stage); transition: background-color .7s ease;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "title title title" "cars cars cars" "lead mid btn";
+  column-gap: 32px; row-gap: clamp(12px, 2.4vh, 28px);
+  height: calc(100svh - var(--hh)); min-height: 540px;
+  padding: clamp(16px, 3.4vh, 44px) var(--m) 32px;
+  transition: color .5s ease;
 }
+.hero-bg { position: absolute; inset: 0; z-index: -1; background: var(--bg); opacity: 0; transition: opacity .6s ease; }
+.hero-bg.on { opacity: 1; }
 .hero-title {
-  position: absolute; z-index: 2; left: 0; right: 0; top: clamp(16px, 3.4vh, 44px); margin: 0; text-align: center;
+  grid-area: title; margin: 0; text-align: center;
   font: 900 var(--step-display)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.045em; word-spacing: .08em;
   white-space: nowrap; transition: color .5s ease;
 }
-.hero-lead { position: absolute; z-index: 2; left: var(--m); bottom: 32px; margin: 0; max-width: 24ch; font-weight: 700; line-height: 1.35; transition: color .5s ease; }
-.hero-btn { position: absolute; z-index: 2; right: var(--m); bottom: 32px; min-height: 56px; }
+.hero-lead { grid-area: lead; align-self: end; margin: 0; max-width: 24ch; font-weight: 700; line-height: 1.35; }
+.hero-btn { grid-area: btn; justify-self: end; align-self: end; min-height: 56px; }
 .hero-stage[data-tone="dark"] { color: var(--paper); }
 .hero-stage[data-tone="dark"] .hero-title { color: var(--gold); }
+.hero-stage[data-tone="dark"] :focus-visible { outline-color: var(--gold); }
 .hero-stage[data-tone="gold"] .hero-btn { background: var(--ink); color: var(--paper); }
-.hero-cars { position: absolute; inset: 0; }
-.car-panel { position: absolute; inset: 0; margin: 0; }
+.hero-cars { grid-area: cars; position: relative; min-height: 0; container-type: size; }
+.car-panel { position: absolute; inset: 0; margin: 0; display: grid; align-content: center; padding-top: min(9cqw, 13.8cqh, 88px); }
 .car-stage {
   --from: calc(var(--dir, 1) * 62vw);
-  position: absolute; left: 50%; bottom: max(15%, 112px);
+  position: relative; left: 50%; aspect-ratio: 16 / 9;
   width: min(56vw, calc((100svh - var(--hh) - 10vw - 230px) * 1.72));
-  transform: translateX(calc(-50% + var(--from))); opacity: 0;
-  transition: transform .95s var(--ease), opacity .4s ease-out;
+  width: min(100cqw, calc(100cqh * 1.53), 980px);
+  transform: translateX(calc(-50% + var(--from))); opacity: 0; will-change: transform, opacity;
+  transition: transform .9s var(--ease), opacity .35s ease-out;
 }
-.car-panel.on .car-stage { transform: translateX(-50%); opacity: 1; transition-delay: .25s; }
-.car-panel[data-car="jeep"].on .car-stage { transition-delay: .55s; }
-.car-panel.gone .car-stage { transform: translateX(calc(-50% - var(--from))); }
-.car-img { width: 100%; height: auto; }
-.car-stage .star { top: -16%; left: 47%; width: 8%; transform: scale(0) rotate(-90deg); transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); } /* taste-skill-ignore: the logo star is a sparkle, and a sparkle appears from a point */
-.car-panel.on .star { transform: scale(1) rotate(0deg); transition-delay: 1.05s; }
-.car-panel.on .star use { animation: twinkle 3.6s ease-in-out 2.4s infinite; transform-origin: 12px 12px; }
-.car-cap {
-  position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
-  width: min(30ch, 34vw); margin: 0; text-align: center; line-height: 1.35;
-  opacity: 0; transition: opacity .3s ease-out;
+.car-panel.on .car-stage { transform: translateX(-50%); opacity: 1; transition-delay: var(--wait, .25s); }
+.car-panel.gone .car-stage { transform: translateX(calc(-50% - var(--from))); transition: transform .6s cubic-bezier(.55, 0, .8, .2), opacity .25s ease-out .3s; }
+.car-panel.reset .car-stage, .car-panel.reset .star { transition: none; }
+.car-img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.car-stage .star { top: -16%; left: 47%; width: 8%; transform: scale(0) rotate(-90deg); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); } /* taste-skill-ignore: the logo star is a sparkle, and a sparkle appears from a point */
+.car-panel.on .star { transform: scale(1) rotate(0deg); transition-delay: calc(var(--wait, .25s) + .7s); }
+/* each figure keeps its caption for screen readers; the one on show is printed under the names */
+.hero .car-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-mid { grid-area: mid; align-self: end; display: grid; justify-items: center; gap: 10px; text-align: center; }
+.hero-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+html:not(.js) .hero-picks { display: none; }
+.pick-car {
+  position: relative; min-width: 56px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r);
+  background: transparent; font-weight: 900; cursor: pointer;
+  transition-property: background-color, color, scale; transition-duration: .2s; transition-timing-function: ease-out;
 }
-.car-panel.on .car-cap { opacity: 1; transition-delay: .5s; }
-.car-cap b { font-weight: 900; }
+.pick-car:hover { background: rgba(5, 53, 32, .1); }
+.pick-car:active { scale: .95; }
+.pick-car[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.hero-stage[data-tone="dark"] .pick-car:hover { background: rgba(245, 244, 242, .14); }
+.hero-stage[data-tone="dark"] .pick-car[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+.pick-car::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 3px; border-radius: 2px;
+  background: currentColor; opacity: .6; transform: scaleX(0); transform-origin: left center;
+}
+.hero[data-play] .pick-car[aria-pressed="true"]::after { animation: fill 4.5s linear both; }
+.hero.hold[data-play] .pick-car[aria-pressed="true"]::after { animation-play-state: paused; }
+.hero-cap { width: min(36ch, 32vw); margin: 0; line-height: 1.35; transition: opacity .2s ease; }
+.hero-cap.swap { opacity: 0; }
+.hero-cap b { font-weight: 900; }
 /* on load the first car drives in by CSS alone, so it never waits for the script */
 @keyframes drive-in { from { transform: translateX(calc(-50% + var(--from))); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @keyframes pop { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0deg); } } /* taste-skill-ignore: same sparkle */
-@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.78) rotate(45deg); } }
+@keyframes fill { to { transform: scaleX(1); } }
 .car-panel.intro .car-stage { animation: drive-in 1.15s var(--ease) .15s both; }
 .car-panel.intro .star { animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) 1.1s both; }
 
@@ -383,14 +408,8 @@ p, li { text-wrap: pretty; }
     background: var(--gold); color: var(--ink); font-weight: 900; text-decoration: none; text-transform: uppercase;
     outline: 3px solid var(--ink); outline-offset: -3px; transition: scale .15s, opacity .2s, translate .2s, visibility .2s;
   }
-  .fab.away { opacity: 0; visibility: hidden; translate: 0 16px; }
+  .fab.away, .fab.aside { opacity: 0; visibility: hidden; translate: 0 16px; }
   .fab:active { scale: .95; }
-  .hero-title { top: 14px; font-size: 15vw; white-space: normal; line-height: 1; }
-  .hero-title span { display: block; }
-  .hero-lead { top: calc(14px + 30vw + 14px); bottom: auto; left: 16px; right: 16px; max-width: none; font-size: 16px; }
-  .hero-btn { display: none; }
-  .car-stage { width: min(calc(100vw - 32px), calc((100svh - var(--hh) - 30vw - 260px) * 1.72)); bottom: max(124px, 22%); }
-  .car-cap { left: 16px; right: 136px; bottom: 22px; width: auto; transform: none; text-align: left; font-size: 16px; }
   .rates { display: block; }
   .rates-head { display: block; padding: 0; }
   .rates h2 { margin-bottom: 24px; }
@@ -444,18 +463,43 @@ p, li { text-wrap: pretty; }
   .credit-img { width: 104px; height: 76px; }
 }
 
+/* ---------------------------------------------------------------- phone held upright: the hero stacks, and grows if a screen is short */
+@media (max-width: 760px) and (min-height: 561px), (max-width: 760px) and (orientation: portrait) {
+  .hero-stage {
+    height: auto; min-height: calc(100svh - var(--hh));
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "title" "lead" "cars" "mid" "btn";
+    row-gap: 12px; padding: 12px 16px 16px;
+  }
+  .hero-title { font-size: 15vw; white-space: normal; }
+  .hero-title span { display: block; }
+  .hero-lead { align-self: start; max-width: none; font-size: 16px; }
+  .hero-cars { container-type: normal; display: grid; align-content: center; }
+  .car-panel { position: relative; inset: auto; grid-area: 1 / 1; display: block; padding-top: min(9vw, 40px); }
+  .car-stage { --from: calc(var(--dir, 1) * 100vw); width: min(100%, 440px, calc((100svh - var(--hh) - 30vw - 253px) * 1.53)); }
+  .hero-mid { align-self: auto; }
+  .hero-cap { display: none; width: auto; max-width: 34ch; font-size: 16px; }
+  .hero-btn { justify-self: stretch; justify-content: center; }
+}
+@media (max-width: 760px) and (min-height: 740px) {
+  .hero-cap { display: block; }
+}
+
 /* ---------------------------------------------------------------- short screens (a phone turned sideways) */
 @media (max-height: 560px) and (orientation: landscape) {
-  .hero-title { top: 12px; font-size: min(10vw, 15svh); white-space: nowrap; }
-  .hero-title span { display: inline; }
-  .car-stage { bottom: 92px; width: min(50vw, calc((100svh - var(--hh) - 15svh - 130px) * 1.72)); }
-  .car-cap { display: none; }
-  .hero-lead { top: auto; right: auto; bottom: 16px; left: var(--m); max-width: 46ch; font-size: 16px; }
-  .hero-btn { bottom: 16px; }
+  .hero-stage { min-height: 300px; row-gap: 8px; padding: 10px var(--m) 14px; grid-template-areas: "title title title" "cars cars cars" ". mid btn"; }
+  .hero-title { font-size: min(10vw, 15svh); }
+  .hero-lead, .hero-cap { display: none; }
+  .hero-btn { min-height: 48px; }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 760px) {
+  .hero-stage { grid-template-areas: "title title title" "cars cars cars" "mid mid btn"; }
+  .hero-mid { justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
   .js [data-rise] { opacity: 1; transform: none; }
   .tile.on { translate: none; }
+  .car-panel.on .car-stage, .car-panel.on .star { transition-delay: 0s !important; }
 }

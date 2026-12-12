@@ -10,35 +10,64 @@
   const daysWord = (d) => `${d} ${d === 1 ? "day" : "days"}`;
 
   // ---------------------------------------------------------------- hero: the price stays, the cars take turns under it
-  // Scrolling picks the car; the car then drives on or off by itself (nothing is tied frame by frame to the wheel).
+  // The cars change by themselves every few seconds while the hero is on screen; the names under them pick one and stop the turns.
+  // A thin bar under the shown name fills up (CSS); when it is full the next car comes, so pausing the bar pauses the turns.
   const hero = $("[data-hero]");
   if (hero) {
     const stage = $(".hero-stage", hero);
     const cars = $$(".car-panel", hero);
+    const bgs = $$(".hero-bg", hero);
+    const picks = $$(".pick-car", hero);
+    const cap = $("[data-cap]", hero);
     let active = 0;
+    let capTimer = 0;
     const show = (i) => {
       if (i === active) return;
-      cars.forEach((c, k) => {
-        c.classList.remove("intro");
-        c.classList.toggle("on", k === i);
-        c.classList.toggle("gone", k < i);
-      });
-      stage.style.setProperty("--stage", cars[i].dataset.stage);
-      stage.dataset.tone = cars[i].dataset.tone;
+      const from = cars[active];
+      const to = cars[i];
+      const same = from.style.getPropertyValue("--dir") === to.style.getPropertyValue("--dir");
+      stage.style.setProperty("--wait", same ? ".25s" : ".55s");
+      from.classList.remove("on", "intro");
+      from.classList.add("gone");
+      to.classList.add("reset");
+      to.classList.remove("gone", "intro");
+      void to.offsetWidth; // park it at its starting side before it drives in
+      to.classList.remove("reset");
+      to.classList.add("on");
+      bgs.forEach((bg, k) => bg.classList.toggle("on", k === i));
+      stage.style.backgroundColor = bgs[i].style.getPropertyValue("--bg"); // the real ground under the fading layers
+      picks.forEach((p, k) => p.setAttribute("aria-pressed", String(k === i)));
+      stage.dataset.tone = to.dataset.tone;
+      if (cap) {
+        cap.classList.add("swap");
+        clearTimeout(capTimer);
+        capTimer = setTimeout(() => { cap.innerHTML = $(".car-cap", to).innerHTML; cap.classList.remove("swap"); }, 200);
+      }
       active = i;
     };
-    let ticking = false;
-    const pick = () => {
-      ticking = false;
-      const run = hero.offsetHeight - stage.offsetHeight;
-      if (run <= 0) return;
-      const top = parseFloat(getComputedStyle(stage).top) || 0;
-      const p = Math.min(1, Math.max(0, (top - hero.getBoundingClientRect().top) / run));
-      show(Math.min(cars.length - 1, Math.floor(p * cars.length * 1.15)));
-    };
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }, { passive: true });
-    addEventListener("resize", pick);
-    pick();
+    picks.forEach((p, k) => p.addEventListener("click", () => { delete hero.dataset.play; show(k); }));
+    if (!still) {
+      hero.dataset.play = "";
+      hero.addEventListener("animationend", (e) => {
+        if (e.animationName === "fill" && "play" in hero.dataset) show((active + 1) % cars.length);
+      });
+      const holds = {};
+      const hold = (why, on) => {
+        holds[why] = on;
+        hero.classList.toggle("hold", Object.values(holds).some(Boolean));
+      };
+      const mid = $(".hero-mid", hero);
+      if (mid) {
+        mid.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold("hover", true); });
+        mid.addEventListener("pointerleave", () => hold("hover", false));
+        mid.addEventListener("focusin", () => hold("focus", true));
+        mid.addEventListener("focusout", () => hold("focus", false));
+      }
+      document.addEventListener("visibilitychange", () => hold("tab", document.hidden));
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => hold("away", !e.isIntersecting), { threshold: 0.3 }).observe(hero);
+      }
+    }
   }
 
   // ---------------------------------------------------------------- the floating Book button steps aside where booking is already on screen
@@ -49,7 +78,24 @@
       entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       fab.classList.toggle("away", seen.size > 0);
     });
-    $$(".cta, .foot").forEach((el) => io.observe(el));
+    $$(".hero-btn, .cta, .foot").forEach((el) => io.observe(el));
+    // and it steps aside for a moment while one of the big words slides up past it
+    const verbs = $$(".verb");
+    if (verbs.length) {
+      let band;
+      const watch = () => {
+        if (band) band.disconnect();
+        const near = new Set();
+        band = new IntersectionObserver((entries) => {
+          entries.forEach((e) => (e.isIntersecting ? near.add(e.target) : near.delete(e.target)));
+          fab.classList.toggle("aside", near.size > 0);
+        }, { rootMargin: `-${Math.max(0, innerHeight - 96)}px 0px 0px 0px` });
+        verbs.forEach((v) => band.observe(v));
+      };
+      let bandTimer;
+      addEventListener("resize", () => { clearTimeout(bandTimer); bandTimer = setTimeout(watch, 150); });
+      watch();
+    }
   }
 
   // ---------------------------------------------------------------- home: the day stepper lights the tile that applies
@@ -256,8 +302,9 @@
     });
   }, 2500);
 
-  // photographs settle as they pass: a slow zoom out, tied to the scroll
-  $$(".verb-img, .place-img, .rules-img, .visit-img").forEach((im) => {
+  // photographs settle as they pass: a slow zoom out, tied to the scroll (mouse and trackpad only; on a phone the page just scrolls)
+  const fine = matchMedia("(pointer: fine)").matches;
+  if (fine) $$(".verb-img, .place-img, .rules-img, .visit-img").forEach((im) => {
     gsap.fromTo(im, { scale: 1.14 }, {
       scale: 1, ease: "none",
       scrollTrigger: { trigger: im.parentElement, start: "top bottom", end: "bottom top", scrub: true },
@@ -265,7 +312,7 @@
   });
   // the Jeep in the footer rolls in
   const footCar = $(".foot-car");
-  if (footCar) {
+  if (footCar && fine) {
     gsap.fromTo(footCar, { xPercent: 12 }, {
       xPercent: 0, ease: "none",
       scrollTrigger: { trigger: ".foot", start: "top bottom", end: "top 20%", scrub: true },
