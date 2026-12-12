@@ -1,0 +1,461 @@
+/* Lume Car Rental concept (#52). Direction: the pinned poster. The price stays put while the cars arrive under it.
+   Colours from Lume's own logo: its green, its gold and its paper. One face, Chivo, heavy and in capitals for display. */
+:root {
+  --paper: #f5f4f2;
+  --ink: #053520;
+  --ink-2: #1d4a35;
+  --soft: #cfe0d6;
+  --gold: #e2a544;
+  --gold-hi: #efb658;
+  --gold-deep: #b97d22;
+  --hh: 68px;
+  --m: clamp(16px, 3vw, 32px);
+  --r: 6px;
+  --step-small: 1rem;
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2.5rem, 1.2rem + 5vw, 5.5rem);
+  --step-display: clamp(56px, 10vw, 160px);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hh) + 16px); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 var(--step-body)/1.5 "Chivo", system-ui, sans-serif; letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.nw { white-space: nowrap; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--paper); padding: 12px 16px; border-radius: var(--r); }
+.skip:focus { top: 12px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+::selection { background: var(--gold); color: var(--ink); }
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: var(--r); font-weight: 700; text-decoration: none; cursor: pointer;
+  transition-property: scale, background-color, color; transition-duration: .18s; transition-timing-function: ease-out;
+}
+.btn:active { scale: .96; }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-gold:hover { background: var(--gold-hi); }
+.btn-ink { background: var(--ink); color: var(--paper); }
+.btn-ink:hover { background: var(--ink-2); }
+.ico { width: 22px; height: 22px; flex: none; }
+.link { font-weight: 700; text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- header */
+.top {
+  position: sticky; top: 0; z-index: 20; height: var(--hh);
+  display: flex; align-items: center; gap: 28px; padding: 0 var(--m); background: var(--paper);
+}
+.mark { display: block; flex: none; }
+.mark img { height: 54px; width: auto; }
+.nav { margin-left: auto; display: flex; gap: 28px; font-weight: 700; }
+.nav a { position: relative; padding: 12px 0; text-decoration: none; }
+.nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 4px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease);
+}
+.nav a:hover::after, .nav a[aria-current="page"]::after { transform: scaleX(1); }
+.fab { display: none; }
+.fab.away { opacity: 0; visibility: hidden; translate: 0 16px; }
+
+/* ---------------------------------------------------------------- the star from the logo */
+.star { position: absolute; top: -12%; left: 57%; width: 9%; aspect-ratio: 1; fill: var(--gold-deep); pointer-events: none; }
+
+/* ---------------------------------------------------------------- hero: the price stays put, the cars take turns under it */
+.hero { position: relative; }
+.js .hero { height: calc(100svh - var(--hh) + 150svh); }
+.hero-stage {
+  position: sticky; top: var(--hh); height: calc(100svh - var(--hh)); overflow: hidden;
+  background: var(--stage); transition: background-color .7s ease;
+}
+.hero-title {
+  position: absolute; z-index: 2; left: 0; right: 0; top: clamp(16px, 3.4vh, 44px); margin: 0; text-align: center;
+  font: 900 var(--step-display)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.045em; word-spacing: .08em;
+  white-space: nowrap; transition: color .5s ease;
+}
+.hero-lead { position: absolute; z-index: 2; left: var(--m); bottom: 32px; margin: 0; max-width: 24ch; font-weight: 700; line-height: 1.35; transition: color .5s ease; }
+.hero-btn { position: absolute; z-index: 2; right: var(--m); bottom: 32px; min-height: 56px; }
+.hero-stage[data-tone="dark"] { color: var(--paper); }
+.hero-stage[data-tone="dark"] .hero-title { color: var(--gold); }
+.hero-stage[data-tone="gold"] .hero-btn { background: var(--ink); color: var(--paper); }
+.hero-cars { position: absolute; inset: 0; }
+.car-panel { position: absolute; inset: 0; margin: 0; }
+.car-stage {
+  --from: calc(var(--dir, 1) * 62vw);
+  position: absolute; left: 50%; bottom: max(15%, 112px);
+  width: min(56vw, calc((100svh - var(--hh) - 10vw - 230px) * 1.72));
+  transform: translateX(calc(-50% + var(--from))); opacity: 0;
+  transition: transform .95s var(--ease), opacity .4s ease-out;
+}
+.car-panel.on .car-stage { transform: translateX(-50%); opacity: 1; transition-delay: .25s; }
+.car-panel[data-car="jeep"].on .car-stage { transition-delay: .55s; }
+.car-panel.gone .car-stage { transform: translateX(calc(-50% - var(--from))); }
+.car-img { width: 100%; height: auto; }
+.car-stage .star { top: -16%; left: 47%; width: 8%; transform: scale(0) rotate(-90deg); transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); } /* taste-skill-ignore: the logo star is a sparkle, and a sparkle appears from a point */
+.car-panel.on .star { transform: scale(1) rotate(0deg); transition-delay: 1.05s; }
+.car-panel.on .star use { animation: twinkle 3.6s ease-in-out 2.4s infinite; transform-origin: 12px 12px; }
+.car-cap {
+  position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+  width: min(30ch, 34vw); margin: 0; text-align: center; line-height: 1.35;
+  opacity: 0; transition: opacity .3s ease-out;
+}
+.car-panel.on .car-cap { opacity: 1; transition-delay: .5s; }
+.car-cap b { font-weight: 900; }
+/* on load the first car drives in by CSS alone, so it never waits for the script */
+@keyframes drive-in { from { transform: translateX(calc(-50% + var(--from))); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes pop { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0deg); } } /* taste-skill-ignore: same sparkle */
+@keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.78) rotate(45deg); } }
+.car-panel.intro .car-stage { animation: drive-in 1.15s var(--ease) .15s both; }
+.car-panel.intro .star { animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) 1.1s both; }
+
+/* ---------------------------------------------------------------- rates: tiles that step down */
+.rates {
+  display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 8px; row-gap: 8px; align-items: end;
+  padding: clamp(64px, 9vw, 128px) var(--m);
+}
+.rates-head {
+  grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: 1fr auto; column-gap: 32px; align-items: end;
+  padding: 0 0 56px;
+}
+.days { justify-self: end; }
+.rates h2 { grid-row: 1 / 3; margin: 0; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; word-spacing: .08em; }
+.days { display: inline-flex; align-items: center; background: var(--ink); color: var(--paper); border-radius: var(--r); }
+.days-btn {
+  width: 56px; height: 56px; border: 0; background: none; cursor: pointer; font: 900 28px/1 "Chivo", sans-serif;
+  border-radius: var(--r); transition: background-color .15s, scale .15s;
+}
+.days-btn:hover { background: var(--ink-2); }
+.days-btn:active { scale: .92; }
+.days-btn:focus-visible { outline-color: var(--gold); outline-offset: -3px; }
+.days-out { min-width: 7.5ch; text-align: center; font: 900 var(--step-lead)/1 "Chivo", sans-serif; font-variant-numeric: tabular-nums; }
+.days-total { margin: 16px 0 0; text-align: right; font-size: var(--step-lead); line-height: 1.3; }
+.days-total b { font-weight: 900; }
+.tiles { display: contents; }
+.tile {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  padding: 28px 28px 0; border-radius: var(--r); background: var(--tile); list-style: none;
+  transition: translate .35s var(--ease);
+}
+/* the tiles are bars: their heights follow the daily price, 65 : 55 : 50 */
+.tile-1 { grid-column: 1 / 5; grid-row: 2; min-height: 520px; }
+.tile-2 { grid-column: 5 / 9; grid-row: 2; min-height: 440px; }
+.tile-3 { grid-column: 9 / 13; grid-row: 2; min-height: 400px; }
+.tile-name { margin: 0; font: 700 var(--step-lead)/1.15 "Chivo", sans-serif; }
+.tile-price { margin: 12px 0 18px; }
+.tile-price b { display: block; font: 900 clamp(48px, 5vw, 72px)/1 "Chivo", sans-serif; letter-spacing: -0.03em; }
+.tile-lines { margin: 0 0 24px; padding: 0; list-style: none; font-size: var(--step-body); line-height: 1.4; }
+.tile-lines li + li { margin-top: 10px; }
+.tile-go {
+  display: flex; align-items: center; gap: 10px; min-height: 64px; margin: auto -28px 0; padding: 0 28px;
+  background: var(--strip); font-weight: 700; text-decoration: none; transition: background-color .2s, color .2s;
+}
+.tile-go:hover, .tile.on .tile-go { background: var(--ink); color: var(--paper); }
+.tile-go:focus-visible { outline-offset: -5px; }
+.tile.on { translate: 0 -14px; }
+.rates-note { grid-column: 1 / -1; grid-row: 3; margin: 28px 0 0; max-width: 62ch; }
+
+/* ---------------------------------------------------------------- how it works: one verb at a time */
+.verb-panel { position: relative; display: flex; flex-direction: column; height: 100svh; overflow: clip; background: var(--ink); }
+.verb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.verb-run { position: relative; z-index: 1; flex: 1; font-size: clamp(96px, 17vw, 300px); padding-top: calc(50svh - var(--hh) / 2 - .5em); }
+.verb-wrap { position: sticky; top: calc(50svh + var(--hh) / 2 - .5em); display: flex; justify-content: center; height: 1em; line-height: 1; }
+.verb {
+  display: block; margin: 0; padding: 0 .1em; font: 900 1em/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.05em;
+  color: var(--ink); background: var(--gold); border-radius: var(--r);
+}
+.verb-line {
+  position: relative; z-index: 2; align-self: flex-start; max-width: 34ch; margin: 24px var(--m) var(--m);
+  padding: 16px 20px; border-radius: var(--r); background: var(--ink); color: var(--paper); line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- the band that is the button */
+.cta {
+  position: relative; display: block; min-height: 60svh; padding: 24px var(--m); overflow: hidden;
+  background: var(--gold); color: var(--ink); text-decoration: none; transition: background-color .2s, color .2s;
+}
+.cta:hover, .cta:focus-visible { background: var(--ink); color: var(--gold); outline: none; }
+.cta-line { display: block; max-width: 34ch; font-size: var(--step-body); font-weight: 700; line-height: 1.35; }
+.arrow { position: absolute; top: 24px; right: var(--m); width: 48px; height: 48px; transition: transform .25s var(--ease); }
+.cta:hover .arrow { transform: translate(6px, -6px); }
+.cta-word {
+  position: absolute; left: var(--m); bottom: 24px; font: 900 27vw/.8 "Chivo", sans-serif; text-transform: uppercase;
+  letter-spacing: -0.05em; white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- footer: photograph half, menu half */
+.foot { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; }
+.foot-pic { position: relative; overflow: hidden; background: #dfe7dc; min-height: 420px; }
+.foot-car { position: absolute; width: 210%; max-width: none; height: auto; right: -14%; bottom: -16%; }
+.foot-menu { display: flex; flex-direction: column; padding: 72px var(--m) 32px clamp(24px, 6vw, 96px); }
+.foot-logo { width: 150px; height: auto; }
+.foot-links { margin: 44px 0 0; padding: 0; list-style: none; }
+.foot-links li + li { margin-top: 18px; }
+.foot-links a {
+  display: inline-block; font: 900 clamp(36px, 5vw, 72px)/1.05 "Chivo", sans-serif; text-transform: uppercase;
+  letter-spacing: -0.03em; text-decoration: none; transition: transform .2s var(--ease), color .2s;
+}
+.foot-links:hover a { color: #5f7f6f; }
+.foot-links a:hover, .foot-links a:focus-visible { color: var(--ink); transform: translateX(12px); }
+.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 64px; font-size: var(--step-small); }
+.foot-cols ul { margin: 0; padding: 0; list-style: none; }
+.foot-cols li + li { margin-top: 8px; }
+.legal { margin: auto 0 0; padding-top: 32px; max-width: 60ch; font-size: var(--step-small); }
+
+/* ---------------------------------------------------------------- cars page: pinned heading, passing rows */
+.fleet { background: var(--ink); color: var(--paper); padding: clamp(48px, 7vw, 112px) var(--m); }
+.fleet-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
+.fleet-side { grid-column: 1 / 6; align-self: start; position: sticky; top: calc(var(--hh) + 32px); }
+.fleet-h { margin: 0; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.04em; color: var(--gold); }
+.fleet-note { max-width: 30ch; margin: 16px 0 0; color: var(--soft); }
+.fleet-list { grid-column: 7 / 13; }
+.car-block + .car-block { margin-top: 80px; }
+.car-name { margin: 0 0 20px; font: 900 var(--step-lead)/1.1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.02em; }
+.car-row { display: grid; grid-template-columns: minmax(200px, 1.15fr) 1fr; gap: 24px; align-items: start; }
+.flip .car-row { grid-template-columns: 1fr minmax(200px, 1.15fr); }
+.flip .car-frame { order: 2; }
+.car-frame { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 14px; border-radius: var(--r); background: var(--field); }
+.frame-img { width: 100%; height: auto; }
+.car-frame .star { top: 8%; left: auto; right: 8%; width: 11%; }
+.car-lines { margin: 0; padding: 0; list-style: none; font-size: var(--step-body); line-height: 1.35; }
+.car-lines li + li { margin-top: 14px; }
+.car-price { margin: 22px 0 0; font-size: var(--step-body); }
+.fleet .link { color: var(--gold); }
+.rate-line { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: clamp(48px, 6vw, 96px) var(--m); }
+.rate-line p { margin: 0; font-size: var(--step-body); }
+.rate-line b { display: block; font: 900 clamp(48px, 5vw, 72px)/1 "Chivo", sans-serif; letter-spacing: -0.03em; }
+
+/* ---------------------------------------------------------------- delivery page */
+.deliver-top { padding: clamp(40px, 6vw, 96px) var(--m) clamp(32px, 4vw, 56px); }
+.deliver-top h1 {
+  margin: 0; font: 900 clamp(44px, 8.4vw, 150px)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.045em; word-spacing: .08em;
+  white-space: nowrap;
+}
+.lead { max-width: 44ch; margin: 20px 0 0; font-size: var(--step-lead); line-height: 1.35; }
+.place { display: grid; grid-template-columns: 1fr 1fr; min-height: 78svh; }
+.place.flip .place-media { order: 2; }
+.place:nth-child(2) .place-text { background: #cddbcc; }
+.place:nth-child(3) .place-text { background: #dbe8e4; }
+.place:nth-child(4) .place-text { background: #dfe7dc; }
+.place-media { position: relative; min-height: 50svh; overflow: hidden; }
+.place-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.place-word { display: grid; place-items: center; background: var(--gold); }
+.place-word span { font: 900 15vw/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.05em; white-space: nowrap; }
+.place-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(32px, 6vw, 96px) var(--m); }
+.place-text h2 { margin: 0 0 18px; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; word-spacing: .08em; }
+.place-text p { max-width: 32ch; margin: 0 0 28px; font-size: var(--step-lead); line-height: 1.35; }
+.rules { display: grid; grid-template-columns: 1fr 1fr; background: var(--ink); color: var(--paper); }
+.rules-pic { position: relative; min-height: 60svh; overflow: hidden; }
+.rules-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rules-text { padding: clamp(40px, 6vw, 96px) var(--m); }
+.rules-text h2 { margin: 0 0 32px; font: 900 clamp(2.5rem, 1rem + 4vw, 4.5rem)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; color: var(--gold); }
+.rules-list { margin: 0; padding: 0; list-style: none; font-size: var(--step-body); line-height: 1.45; }
+.rules-list li + li { margin-top: 28px; }
+.rules-list b { display: block; margin-bottom: 4px; font: 900 var(--step-lead)/1.05 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.02em; color: var(--gold); }
+
+/* ---------------------------------------------------------------- book page */
+.plan { padding: clamp(32px, 5vw, 80px) var(--m) clamp(56px, 7vw, 112px); }
+.plan-h { margin: 0 0 36px; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.045em; word-spacing: .08em; }
+.plan-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 4vw, 64px); align-items: start; }
+.step { margin: 0 0 36px; padding: 0; border: 0; min-width: 0; }
+.step legend { margin-bottom: 14px; padding: 0; font: 900 var(--step-lead)/1.2 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+.picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pick { position: relative; display: block; cursor: pointer; }
+.pick input, .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick-img {
+  display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 8px; border-radius: var(--r); background: var(--field);
+  outline: 3px solid transparent; outline-offset: -3px; transition: outline-color .2s, transform .2s var(--ease);
+}
+.pick-img img { width: 100%; height: auto; transition: transform .35s var(--ease); }
+.pick:hover .pick-img img { transform: translateX(-4px); }
+.pick input:checked + .pick-img { outline-color: var(--ink); }
+.pick input:focus-visible + .pick-img { outline-color: var(--gold-deep); }
+.pick:active .pick-img { transform: scale(.97); }
+.pick-name { display: block; margin-top: 8px; font-weight: 700; font-size: 16px; line-height: 1.25; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: block; margin-top: 12px; }
+.field > span { display: block; margin-bottom: 6px; font-weight: 700; font-size: 16px; }
+.field input {
+  width: 100%; min-height: 52px; padding: 0 14px; font-size: var(--step-body); background: #fff; color: var(--ink);
+  border: 2px solid var(--ink); border-radius: var(--r);
+}
+.field input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip span {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: var(--r);
+  background: #e3e8e1; font-weight: 700; cursor: pointer; transition: background-color .2s, color .2s;
+}
+.chip span:hover { background: #d3ddd1; }
+.chip input:checked + span { background: var(--ink); color: var(--paper); }
+.chip input:focus-visible + span { outline: 3px solid var(--gold-deep); outline-offset: 2px; }
+.plan-sum { position: sticky; top: calc(var(--hh) + 16px); padding: 28px; border-radius: var(--r); background: var(--ink); color: var(--paper); }
+.sum-h { margin: 0 0 16px; font: 900 var(--step-lead)/1.2 "Chivo", sans-serif; text-transform: uppercase; color: var(--gold); }
+.sum-car { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; padding: 12px; border-radius: var(--r); background: var(--field); transition: background-color .4s; }
+.sum-img { width: 90%; height: auto; transition: opacity .22s, transform .5s var(--ease); }
+.sum-img.swap { opacity: 0; transform: translateX(24px); }
+.sum-car .star { top: 8%; left: auto; right: 6%; width: 9%; }
+.sum-what { margin: 16px 0; font-size: var(--step-lead); font-weight: 700; line-height: 1.25; }
+.sum-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: end; margin: 0 0 14px; padding: 0; list-style: none; }
+.sum-steps li { padding: 10px; border-radius: var(--r); background: var(--ink-2); color: var(--soft); transition: background-color .25s, color .25s; }
+.sum-steps li[data-tier="1"] { min-height: 112px; }
+.sum-steps li[data-tier="2"] { min-height: 92px; }
+.sum-steps li[data-tier="3"] { min-height: 74px; }
+.sum-steps b { display: block; font: 900 var(--step-lead)/1.1 "Chivo", sans-serif; }
+.sum-steps span { font-size: var(--step-small); line-height: 1.25; }
+.sum-steps li.on { background: var(--gold); color: var(--ink); }
+.sum-total { margin: 8px 0 18px; }
+.sum-total b { display: block; font: 900 clamp(52px, 5vw, 76px)/1 "Chivo", sans-serif; letter-spacing: -0.03em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.sum-total span { font-size: var(--step-body); }
+.sum-save { min-height: 1.5em; margin: 0 0 20px; color: var(--soft); }
+.sum-go { width: 100%; justify-content: center; min-height: 56px; }
+.sum-go:focus-visible { outline-color: var(--gold); }
+.sum-note { margin: 14px 0 0; font-size: var(--step-small); color: var(--soft); }
+.app {
+  display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 4vw, 64px); align-items: center;
+  padding: clamp(48px, 7vw, 112px) var(--m); background: #dfe7dc;
+}
+.app-icon { width: clamp(120px, 16vw, 220px); height: auto; border-radius: 22%; }
+.app h2 { margin: 0 0 16px; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; word-spacing: .08em; }
+.app p { max-width: 38ch; margin: 0 0 20px; font-size: var(--step-lead); line-height: 1.35; }
+.app .app-how { font-size: var(--step-body); }
+.visit { position: relative; min-height: 100svh; overflow: hidden; }
+.visit-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card { position: absolute; top: 60px; right: 60px; width: 380px; padding: 32px 32px 0; overflow: hidden; border-radius: 8px; background: var(--paper); }
+.card-h { margin: 0 0 6px; font: 400 var(--step-lead)/1.2 "Chivo", sans-serif; }
+.card > p { margin: 0 0 12px; }
+.card-rows { margin: 0; }
+.card-rows div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.card-rows dt { font-weight: 700; }
+.card-rows dd { margin: 0; text-align: right; }
+.card-go { width: calc(100% + 64px); margin: 22px -32px 0; min-height: 56px; justify-content: center; border-radius: 0; }
+.review { padding: clamp(56px, 8vw, 128px) var(--m); background: var(--gold); }
+.review h2 { max-width: 20ch; margin: 0 0 16px; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; word-spacing: .08em; }
+.review p { max-width: 42ch; margin: 0 0 28px; font-size: var(--step-lead); line-height: 1.35; }
+.btn .star { position: static; width: 22px; height: 22px; fill: var(--gold); }
+
+/* ---------------------------------------------------------------- credits */
+.credits { padding: clamp(40px, 6vw, 96px) var(--m); }
+.credits h1 { margin: 0; font: 900 var(--step-head)/1 "Chivo", sans-serif; text-transform: uppercase; letter-spacing: -0.035em; }
+.credit-list { max-width: 72ch; margin: 32px 0 0; padding: 0; list-style: none; }
+.credit-list li + li { margin-top: 18px; }
+.credit { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: center; }
+.credit p { margin: 0; }
+.credit-img { width: 200px; height: 136px; object-fit: cover; border-radius: var(--r); background: #dfe7dc; }
+.credit-img[src*="car-"] { object-fit: contain; padding: 6px; }
+
+/* ---------------------------------------------------------------- entrances */
+.js [data-rise] { opacity: 0; transform: translateY(24px); }
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1080px) {
+  .rates-head { display: block; }
+  .rates h2 { margin-bottom: 24px; }
+  .days-total { text-align: left; }
+  .tile-1 { min-height: 480px; }
+  .tile-2 { min-height: 406px; }
+  .tile-3 { min-height: 370px; }
+  .tile { padding: 22px 20px 0; }
+  .tile-go { margin: auto -20px 0; padding: 0 20px; }
+  .picks { grid-template-columns: repeat(2, 1fr); }
+  .card { right: 32px; top: 32px; }
+}
+
+/* ---------------------------------------------------------------- phone */
+@media (max-width: 760px) {
+  :root { --hh: 58px; }
+  .mark img { height: 44px; }
+  .top { gap: 16px; }
+  .nav { gap: 18px; font-size: 16px; }
+  .nav-index, .btn-top { display: none; }
+  .fab {
+    position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30;
+    display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 20px; border-radius: var(--r);
+    background: var(--gold); color: var(--ink); font-weight: 900; text-decoration: none; text-transform: uppercase;
+    outline: 3px solid var(--ink); outline-offset: -3px; transition: scale .15s, opacity .2s, translate .2s, visibility .2s;
+  }
+  .fab.away { opacity: 0; visibility: hidden; translate: 0 16px; }
+  .fab:active { scale: .95; }
+  .hero-title { top: 14px; font-size: 15vw; white-space: normal; line-height: 1; }
+  .hero-title span { display: block; }
+  .hero-lead { top: calc(14px + 30vw + 14px); bottom: auto; left: 16px; right: 16px; max-width: none; font-size: 16px; }
+  .hero-btn { display: none; }
+  .car-stage { width: min(calc(100vw - 32px), calc((100svh - var(--hh) - 30vw - 260px) * 1.72)); bottom: max(124px, 22%); }
+  .car-cap { left: 16px; right: 136px; bottom: 22px; width: auto; transform: none; text-align: left; font-size: 16px; }
+  .rates { display: block; }
+  .rates-head { display: block; padding: 0; }
+  .rates h2 { margin-bottom: 24px; }
+  .days-total { text-align: left; }
+  .rates h2 { font-size: 11vw; }
+  .tiles { display: grid; gap: 8px; margin: 28px 0 0; padding: 0; }
+  .tile-1, .tile-2, .tile-3 { grid-column: auto; grid-row: auto; min-height: 0; }
+  .tile { padding: 22px 20px 0; }
+  .tile-price b { font-size: 48px; }
+  .tile-go { font-size: 19px; }
+  .tile.on { translate: none; outline: 4px solid var(--ink); outline-offset: -4px; }
+  .verb-run { font-size: 17vw; }
+  .verb-line { align-self: stretch; max-width: none; margin: 16px; font-size: 16px; }
+  .cta { min-height: 46svh; }
+  .cta-line { max-width: 22ch; font-size: 17px; }
+  .arrow { width: 32px; height: 32px; }
+  .foot { grid-template-columns: 1fr; min-height: 0; }
+  .foot-pic { min-height: 0; height: 50svh; }
+  .foot-menu { padding: 40px 16px 104px; }
+  .foot-links a { font-size: 8vw; }
+  .foot-links li + li { margin-top: 14px; }
+  .foot-cols { grid-template-columns: 1fr; margin-top: 40px; }
+  .fleet-grid { display: block; }
+  .fleet-side { position: sticky; top: var(--hh); z-index: 2; margin: 0 calc(-1 * var(--m)) 24px; padding: 12px var(--m); background: var(--ink); }
+  .fleet-h { font-size: 9vw; }
+  .fleet-note { margin-top: 6px; font-size: var(--step-small); }
+  .car-block + .car-block { margin-top: 72px; }
+  .car-row, .flip .car-row { grid-template-columns: 1fr; }
+  .flip .car-frame { order: 0; }
+  .rate-line { grid-template-columns: 1fr; }
+  .rate-line p { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+  .rate-line b { display: inline; }
+  .rate-line p { font-size: 19px; }
+  .deliver-top h1 { white-space: normal; font-size: 12.5vw; }
+  .place, .rules { grid-template-columns: 1fr; min-height: 0; }
+  .place.flip .place-media { order: 0; }
+  .place-media { min-height: 0; height: 46svh; }
+  .place-word { display: none; }
+  .place-text { padding: 48px 16px; }
+  .rules-pic { min-height: 0; height: 40svh; }
+  .plan-grid { grid-template-columns: 1fr; }
+  .plan-sum { position: static; }
+  .dates { grid-template-columns: 1fr; }
+  .app { grid-template-columns: 1fr; }
+  .visit { min-height: 0; }
+  .visit-img { position: relative; height: 70svh; }
+  .card { position: relative; top: auto; right: auto; width: auto; margin: -80px 16px 0; }
+  .review { padding-bottom: 104px; }
+  .review h2 { font-size: 10vw; }
+  .credit { grid-template-columns: 104px 1fr; gap: 14px; }
+  .credit-img { width: 104px; height: 76px; }
+}
+
+/* ---------------------------------------------------------------- short screens (a phone turned sideways) */
+@media (max-height: 560px) and (orientation: landscape) {
+  .hero-title { top: 12px; font-size: min(10vw, 15svh); white-space: nowrap; }
+  .hero-title span { display: inline; }
+  .car-stage { bottom: 92px; width: min(50vw, calc((100svh - var(--hh) - 15svh - 130px) * 1.72)); }
+  .car-cap { display: none; }
+  .hero-lead { top: auto; right: auto; bottom: 16px; left: var(--m); max-width: 46ch; font-size: 16px; }
+  .hero-btn { bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  .js [data-rise] { opacity: 1; transform: none; }
+  .tile.on { translate: none; }
+}
