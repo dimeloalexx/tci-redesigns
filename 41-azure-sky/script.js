@@ -1,7 +1,7 @@
-/* Aqua Media TCI, sample #41.
+/* Azure Sky Photography, sample #41.
    Home: the cover builder (your name on their magazine cover, booked on WhatsApp).
    Book: the calm-morning forecast (Open-Meteo, wind from 8 to 11 am) and the form
-   that writes the WhatsApp message. Gallery: the photo viewer. Then the motion
+   that writes the WhatsApp message. Gallery: the drone video and the photo viewer. Then the motion
    layer (GSAP + ScrollTrigger + SplitText), skipped when motion is reduced. */
 (() => {
   "use strict";
@@ -47,7 +47,7 @@
       const [head, subline, what] = T[occ];
       out.textContent = head(name);
       sub.textContent = subline;
-      const hi = raw ? `Hi Aqua Media! I'm ${raw}.` : "Hi Aqua Media!";
+      const hi = raw ? `Hi Azure Sky Photography! I'm ${raw}.` : "Hi Azure Sky Photography!";
       book.href = WA + encodeURIComponent(`${hi} I'd like to book a clear kayak drone photoshoot ${what}. I saw my cover on your website!`);
       fit();
     };
@@ -139,7 +139,7 @@
       const dayText = new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
       const people = Math.max(1, Number(f.get("people")) || 1);
       const lines = [
-        "Hi Aqua Media! I'd like to book a clear kayak drone photoshoot.",
+        "Hi Azure Sky Photography! I'd like to book a clear kayak drone photoshoot.",
         `Name: ${name}`,
         `Day: ${dayText}, ${f.get("time")}`,
         `Who: ${f.get("who")}, ${people} ${people === 1 ? "person" : "people"}`,
@@ -148,6 +148,44 @@
       const notes = String(f.get("notes") || "").trim();
       if (notes) lines.push(`Notes: ${notes}`);
       status.textContent = "Opening WhatsApp with your message…";
+      window.location.href = WA + encodeURIComponent(lines.join("\n"));
+    });
+  }
+
+  /* ---------- leave a review: 1 to 5 stars, sent on WhatsApp ---------- */
+  const review = $("#review-form");
+  if (review) {
+    const words = ["Tap a star, from 1 to 5", "1 star: not for me", "2 stars: could be better", "3 stars: it was good", "4 stars: really good", "5 stars: loved it"];
+    const stars = $$(".star", review);
+    const word = $("#stars-word");
+    const status = $("#review-status");
+    const chosen = () => {
+      const r = $("input[name=stars]:checked", review);
+      return r ? Number(r.value) : 0;
+    };
+    const paint = (n) => stars.forEach((s, i) => s.classList.toggle("on", i < n));
+    const settle = () => { paint(chosen()); word.textContent = words[chosen()]; };
+    stars.forEach((s, i) => {
+      s.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") paint(i + 1); });
+      $("input", s).addEventListener("change", () => { status.textContent = ""; settle(); });
+    });
+    $(".stars-row", review).addEventListener("pointerleave", settle);
+    settle();
+    review.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = new FormData(review);
+      const n = chosen();
+      const name = String(f.get("name") || "").trim();
+      if (!n || !name) {
+        status.textContent = n ? "Please add your name." : "Please tap your stars first.";
+        $(n ? "input[name=name]" : "input[name=stars]", review).focus();
+        return;
+      }
+      const lines = ["Hi Azure Sky Photography! Here is my review:", "★".repeat(n) + "☆".repeat(5 - n) + " " + n + " out of 5"];
+      const text = String(f.get("text") || "").trim();
+      if (text) lines.push(text);
+      lines.push("From: " + name);
+      status.textContent = "Opening WhatsApp with your review…";
       window.location.href = WA + encodeURIComponent(lines.join("\n"));
     });
   }
@@ -183,6 +221,28 @@
     });
   }
 
+  /* ---------- gallery video: plays while it is on screen ---------- */
+  const tile = $(".g-video");
+  if (tile) {
+    const vid = $("video", tile);
+    const btn = $(".g-play", tile);
+    let stopped = reduce; /* with reduced motion it waits for the button */
+    const play = () => { const p = vid.play(); if (p) p.catch(() => {}); };
+    const label = () => { btn.textContent = vid.paused ? "Play video" : "Pause"; };
+    vid.addEventListener("play", label);
+    vid.addEventListener("pause", label);
+    btn.addEventListener("click", () => {
+      stopped = !vid.paused;
+      if (stopped) vid.pause(); else play();
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) vid.pause();
+        else if (!stopped) play();
+      }, { threshold: 0.35 }).observe(tile);
+    }
+  }
+
   /* ---------- motion ---------- */
   const motion = () => {
     if (!window.gsap || reduce) return;
@@ -191,11 +251,15 @@
     const rise = (targets, trigger, extra = {}) => {
       const els = typeof targets === "string" ? $$(targets) : targets;
       if (!els.length) return;
-      gsap.from(els, Object.assign({ y: 28, opacity: 0, duration: 0.75, stagger: 0.08, ease: "power3.out" },
-        ST ? { scrollTrigger: { trigger: trigger || els[0], start: "top 82%", once: true } } : {}, extra));
+      /* explicit end values: the buttons have a CSS transition on transform, so
+         gsap.from() read their resting place halfway and left them 18-34px low */
+      const { x = 0, y = 28, rotate = 0, ...rest } = extra;
+      gsap.fromTo(els, { x, y, rotate, opacity: 0 },
+        Object.assign({ x: 0, y: 0, rotate: 0, opacity: 1, duration: 0.75, stagger: 0.08, ease: "power3.out", clearProps: "transform" },
+          ST ? { scrollTrigger: { trigger: trigger || els[0], start: "top 82%", once: true } } : {}, rest));
     };
 
-    gsap.from($$(".top > *"), { y: -14, opacity: 0, duration: 0.6, stagger: 0.07, ease: "power2.out" });
+    gsap.fromTo($$(".top > *"), { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.07, ease: "power2.out", clearProps: "transform" });
 
     /* home: the drone rises over the first cover, the masthead sets in */
     const mast = $(".mast");
@@ -211,7 +275,7 @@
         .from($$(".issue span", first), { y: 14, opacity: 0, duration: 0.6, stagger: 0.08 }, 0.65)
         .from($(".flash", first), { scale: 0, rotate: -50, duration: 0.8, ease: "back.out(2.2)" }, 0.8)
         .from($$(".cover-lines > *", first), { y: 24, opacity: 0, duration: 0.7, stagger: 0.09 }, 0.75)
-        .from($(".cover-cta", first), { y: 18, opacity: 0, duration: 0.6 }, 0.95);
+        .fromTo($(".cover-cta", first), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, clearProps: "transform" }, 0.95);
       /* the drone hovers: a slow drift on every cover photo */
       gsap.to($$(".cover-photo img"), { scale: 1.04, duration: 7, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.8 });
       /* the next covers arrive whole: their masthead, then their lines */
@@ -239,6 +303,7 @@
       gsap.to(o, { v: to, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: ".rating", start: "top 75%", once: true }, onUpdate: () => { count.textContent = o.v.toFixed(1); } });
     }
     rise(".rating-copy > *", ".rating");
+    rise(".review-form", ".review-form", { y: 40 });
     rise(".say-lead, .say-num span, .say-where, .say-links", ".say", { stagger: 0.1 });
 
     /* inner pages */
@@ -249,7 +314,7 @@
     rise(".know h2, .know-item", ".know");
     rise(".wear-photo, .wear-copy h2, .ticks li", ".wear");
     rise(".faq h2, .faq details", ".faq", { stagger: 0.06 });
-    if ($(".grid") && ST) ScrollTrigger.batch(".g-item", { start: "top 90%", once: true, onEnter: (b) => gsap.from(b, { y: 30, opacity: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }) });
+    if ($(".grid") && ST) ScrollTrigger.batch(".g-video, .g-item", { start: "top 90%", once: true, onEnter: (b) => gsap.from(b, { y: 30, opacity: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" }) });
     rise(".cta-band > *", ".cta-band");
     rise(".book-form > *", ".book-form", { stagger: 0.04, y: 18 });
     rise(".meet > *", ".meet");

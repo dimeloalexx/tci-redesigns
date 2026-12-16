@@ -1,4 +1,4 @@
-/* Aqua Media TCI, sample #41. The page is a glossy magazine: the masthead stays
+/* Azure Sky Photography, sample #41. The page is a glossy magazine: the masthead stays
    pinned while the covers (their own drone photos) change underneath.
    Colours come from their photos: each cover sits on its own water colour,
    the masthead is cobalt and the one yellow is the price. */
@@ -21,8 +21,8 @@
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
   --step-head: clamp(2.5rem, 1.4rem + 4vw, 5rem);
-  /* "AQUA MEDIA" in Rozha One is this many em wide; the masthead is sized from it */
-  --mast-em: 5.707;
+  /* "AZURE SKY" in Rozha One is this many em wide; the masthead is sized from it */
+  --mast-em: 4.94;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -93,7 +93,7 @@ p, li { text-wrap: pretty; }
 .covers { position: relative; }
 .cover-panel {
   --mt: 32px; /* where the masthead starts inside this cover */
-  --mast: min(11.5rem, calc(84vw / var(--mast-em)));
+  --mast: min(12.75rem, calc(84vw / var(--mast-em)));
   position: relative; height: 100svh; min-height: 680px;
   background: var(--water);
 }
@@ -240,17 +240,37 @@ legend { padding: 0; margin-bottom: 10px; }
 
 /* ---------- home: rating and the number as display type ---------- */
 .rating {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); align-items: center;
   gap: clamp(24px, 5vw, 80px); padding: clamp(64px, 9vw, 120px) var(--m);
   background: var(--cobalt); color: #fff;
 }
-.rating-num { margin: 0; font: 400 clamp(8rem, 22vw, 20rem)/0.8 var(--display); }
 .rating h2 { margin: 0 0 12px; font: 700 var(--step-lead)/1.2 var(--text); }
 .rating p { margin: 0 0 24px; color: var(--on-cobalt-muted); max-width: 40ch; }
-.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.rating .rating-num { margin: 0 0 clamp(24px, 3vw, 44px); max-width: none; color: #fff; font: 400 clamp(8rem, 22vw, 20rem)/0.8 var(--display); }
+/* leave a review: five stars to tap, then WhatsApp gets the message */
+.review-form { display: grid; gap: 18px; padding: clamp(24px, 4vw, 44px); background: #fff; color: var(--ink); border-radius: var(--radius); }
+.review-form h2 { margin: 0; font: 400 clamp(2rem, 1.4rem + 2.4vw, 3.25rem)/1 var(--display); color: var(--cobalt); }
+.review-form p { margin: 0; max-width: none; color: var(--ink); }
+.review-form .form-note { color: var(--muted); }
+.review-form .form-status { min-height: 0; color: var(--cobalt); }
+.review-form .form-status:empty { display: none; }
+.review-form fieldset { margin: 0; }
+.review-form .field { max-width: none; }
+.review-form .btn { justify-self: start; min-height: 56px; padding: 0 30px; font-size: 1.0625rem; }
+.review-form :focus-visible { outline-color: var(--cobalt); }
+.stars-row { display: flex; gap: 4px; margin-left: -6px; }
+.star { position: relative; display: block; width: clamp(52px, 15vw, 68px); padding: 6px; cursor: pointer; }
+.star input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.star svg { display: block; width: 100%; height: auto; overflow: visible; fill: #fff; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; transition: fill 160ms ease-out, transform 160ms ease-out; }
+.star.on svg { fill: var(--sun); }
+.star:active svg { transform: scale(0.9); }
+.star input:focus-visible + svg { outline: 3px solid var(--cobalt); outline-offset: 2px; border-radius: var(--radius); }
+.review-form .stars-word { margin-top: -8px; font-weight: 600; }
 @media (max-width: 899px) {
-  .rating { grid-template-columns: minmax(0, 1fr); padding: 72px 16px 56px; gap: 12px; }
-  .rating-num { font-size: 40vw; }
+  .rating { grid-template-columns: minmax(0, 1fr); padding: 72px 16px 56px; gap: 40px; }
+  .rating .rating-num { font-size: 40vw; }
+  .review-form { padding: 24px 20px; }
+  .review-form .btn { justify-self: stretch; }
 }
 
 .say {
@@ -361,8 +381,17 @@ legend { padding: 0; margin-bottom: 10px; }
 .g-item:hover img { transform: scale(1.04); }
 .hue { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: #fff; color: var(--ink); font-weight: 600; font-size: 0.8125rem; border-radius: var(--radius); }
 .hue i { width: 20px; height: 20px; border-radius: 50%; background: var(--water); outline: 1px solid rgba(0, 0, 0, 0.12); outline-offset: -1px; }
-@media (max-width: 1099px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .grid { grid-template-columns: minmax(0, 1fr); padding: 0 16px 48px; } }
+/* the drone video: four photos big on a computer, a tall cover on a phone */
+.g-feature { grid-column: span 2; grid-row: span 2; }
+.g-video { position: relative; height: 100%; border-radius: var(--radius); overflow: hidden; background: var(--water); }
+.g-video video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.g-play { position: absolute; right: 10px; bottom: 10px; min-width: 112px; min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius); background: #fff; color: var(--ink); font: 600 1rem/1 var(--text); cursor: pointer; transition: background-color 160ms ease-out, transform 160ms ease-out; }
+.g-play:hover { background: var(--sun); }
+.g-play:active { transform: scale(0.96); }
+/* on a phone the floating booking button owns the right side */
+@media (max-width: 899px) { .g-play { right: auto; left: 10px; } .g-video .hue { top: 10px; bottom: auto; } }
+@media (max-width: 1099px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-feature { grid-row: auto; } .g-video { height: auto; aspect-ratio: 16 / 9; } }
+@media (max-width: 639px) { .grid { grid-template-columns: minmax(0, 1fr); padding: 0 16px 48px; } .g-feature { grid-column: auto; } .g-video { aspect-ratio: 4 / 5; } }
 .cta-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(48px, 7vw, 88px) var(--m); background: var(--cobalt); color: #fff; }
 .cta-band h2 { margin: 0; font: 400 var(--step-head)/1 var(--display); }
 .lightbox { width: min(94vw, 1400px); max-width: none; max-height: 94vh; padding: 0; border: 0; background: transparent; overflow: visible; }
