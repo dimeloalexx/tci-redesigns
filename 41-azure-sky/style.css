@@ -165,9 +165,13 @@ p, li { text-wrap: pretty; }
 .verb-card h3 { margin: 0 0 6px; font: 400 var(--step-lead)/1 var(--display); }
 .verb-card p { margin: 0; }
 @media (max-width: 899px) {
-  .verb { top: 16px; left: 16px; font-size: 18vw; padding: 0 12px; background: var(--paper); border-radius: var(--radius); }
+  /* on tall phones the photo stops before it has to cut arms and feet */
+  .verb-panel { height: min(100svh, 172vw); min-height: 560px; }
+  .verb { top: 16px; left: 16px; font-size: min(18vw, 88px); padding: 0 12px; background: var(--paper); border-radius: var(--radius); }
   .verb-panel:first-child .verb { left: 16px; right: auto; padding: 0 12px; }
-  .verb-card { left: 16px; right: 16px; bottom: 16px; max-width: none; padding: 18px 20px; font-size: 1rem; }
+  /* the last row of the card is left free for the floating booking button */
+  .verb-card { left: 8px; right: 8px; bottom: 8px; max-width: none; padding: 16px 18px 70px; font-size: 1rem; }
+  .verb-card h3 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* ---------- home: put yourself on the cover ---------- */
