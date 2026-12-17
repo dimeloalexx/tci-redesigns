@@ -1,7 +1,6 @@
 /* Azure Sky Photography, sample #41.
    Home: the cover builder (your name on their magazine cover, booked on WhatsApp).
-   Book: the calm-morning forecast (Open-Meteo, wind from 8 to 11 am) and the form
-   that writes the WhatsApp message. Gallery: the drone video and the photo viewer. Then the motion
+   Book: the next 8 days to tap and the form that writes the WhatsApp message. Gallery: the drone video and the photo viewer. Then the motion
    layer (GSAP + ScrollTrigger + SplitText), skipped when motion is reduced. */
 (() => {
   "use strict";
@@ -71,55 +70,28 @@
     update();
   }
 
-  /* ---------- book: calm-morning forecast ---------- */
-  const fc = $("#forecast");
+  /* ---------- book: the next 8 days, tied to the date in the form ---------- */
+  const days = $("#days");
   const dateIn = $("#f-date");
   if (dateIn) dateIn.min = localISO(new Date());
-  if (fc) {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=21.816&longitude=-72.162" +
-      "&hourly=wind_speed_10m,cloud_cover,precipitation_probability&wind_speed_unit=mph&timezone=America%2FGrand_Turk&forecast_days=7";
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 7000);
-    fetch(url, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((data) => {
-        clearTimeout(timer);
-        const h = data.hourly;
-        const days = {};
-        h.time.forEach((t, i) => {
-          const [day, hm] = t.split("T");
-          const hr = Number(hm.slice(0, 2));
-          if (hr >= 8 && hr <= 10) (days[day] = days[day] || []).push({ w: h.wind_speed_10m[i], c: h.cloud_cover[i], p: h.precipitation_probability[i] });
-        });
-        const list = Object.entries(days).slice(0, 7).map(([day, arr]) => {
-          const avg = (k) => arr.reduce((s, x) => s + (Number(x[k]) || 0), 0) / arr.length;
-          return { day, w: Math.round(avg("w")), c: Math.round(avg("c")), p: Math.max(...arr.map((x) => Number(x.p) || 0)) };
-        });
-        if (!list.length) return;
-        const score = (x) => x.w + x.c / 12 + x.p / 10;
-        const best = list.reduce((a, b) => (score(b) < score(a) ? b : a));
-        const ol = $("#fc-days");
-        ol.innerHTML = list.map((x) => {
-          const d = new Date(x.day + "T12:00:00");
-          const wd = d.toLocaleDateString("en-US", { weekday: "short" });
-          const dm = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-          const label = x.w <= 8 ? "Glassy" : x.w <= 13 ? "Light breeze" : "Breezy";
-          const calm = x === best;
-          return `<li><button type="button" data-day="${x.day}" aria-pressed="false" aria-label="${wd} ${dm}: ${x.w} miles per hour, ${label}${calm ? ", the calmest morning" : ""}">` +
-            `<span class="fc-day">${wd}<small>${dm}</small></span><span class="fc-wind">${x.w}<small> mph</small></span>` +
-            `<span class="fc-label">${label}</span>${calm ? '<span class="fc-best"><i></i>Calmest</span>' : ""}</button></li>`;
-        }).join("");
-        fc.hidden = false;
-        $$("button", ol).forEach((b) => b.addEventListener("click", () => {
-          $$("button", ol).forEach((x) => x.setAttribute("aria-pressed", "false"));
-          b.setAttribute("aria-pressed", "true");
-          if (dateIn) dateIn.value = b.dataset.day;
-          const m = $('input[name="time"][value^="morning"]');
-          if (m) m.checked = true;
-        }));
-        if (window.gsap && !reduce) gsap.from($$("li", ol), { y: 16, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" });
-      })
-      .catch(() => { clearTimeout(timer); });
+  if (days && dateIn) {
+    const list = $("#day-list");
+    const part = (d, o) => d.toLocaleDateString("en-US", o);
+    const now = new Date();
+    list.innerHTML = Array.from({ length: 8 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12);
+      const full = part(d, { weekday: "long", month: "long", day: "numeric" });
+      return `<li><button type="button" data-day="${localISO(d)}" aria-pressed="false" aria-label="${full}">` +
+        `<span class="day-name">${part(d, { weekday: "short" })}</span><span class="day-num">${d.getDate()}</span>` +
+        `<span class="day-month">${part(d, { month: "short" })}</span></button></li>`;
+    }).join("");
+    days.hidden = false;
+    const buttons = $$("button", list);
+    const mark = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.day === dateIn.value)));
+    buttons.forEach((b) => b.addEventListener("click", () => { dateIn.value = b.dataset.day; mark(); }));
+    dateIn.addEventListener("input", mark);
+    mark();
+    if (window.gsap && !reduce) gsap.from($$("li", list), { y: 16, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" });
   }
 
   /* ---------- book: the form writes the WhatsApp message ---------- */

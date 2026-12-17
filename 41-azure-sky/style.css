@@ -189,6 +189,9 @@ p, li { text-wrap: pretty; }
   background: #fff; border: 2px solid var(--ink); border-radius: var(--radius);
 }
 .field textarea { min-height: 96px; resize: vertical; }
+/* iPhone: the date box keeps its own width and runs past the form unless its native look is off */
+.field input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+.field input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline-offset: 2px; }
 fieldset { border: 0; margin: 24px 0 0; padding: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 10px; }
@@ -409,25 +412,23 @@ legend { padding: 0; margin-bottom: 10px; }
 @media (max-width: 899px) { .lb-btn { top: auto; bottom: 20px; margin-top: 0; } .lb-prev { left: calc(50% - 64px); } .lb-next { right: calc(50% - 64px); } .lb-close { top: 16px; bottom: auto; } }
 
 /* book */
-.forecast { padding: 0 var(--m) 24px; }
-.forecast h2 { margin: 0 0 8px; font: 400 clamp(2rem, 1.4rem + 2.4vw, 3.25rem)/1 var(--display); color: var(--cobalt); }
-.forecast > p { margin: 0; max-width: 60ch; color: var(--muted); }
-.fc-days { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
-.fc-days button {
-  width: 100%; min-height: 120px; display: grid; align-content: center; justify-items: center; gap: 4px;
+.days { padding: 0 var(--m) 24px; }
+.days h2 { margin: 0 0 8px; font: 400 clamp(2rem, 1.4rem + 2.4vw, 3.25rem)/1 var(--display); color: var(--cobalt); }
+.days > p { margin: 0; max-width: 60ch; color: var(--muted); }
+.day-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.day-list button {
+  width: 100%; min-height: 112px; display: grid; align-content: center; justify-items: center; gap: 6px;
   padding: 12px 6px; background: #fff; color: var(--ink); border: 2px solid transparent; border-radius: var(--radius);
-  font: inherit; cursor: pointer; transition-property: border-color, transform; transition-duration: 160ms;
+  font: inherit; cursor: pointer; transition-property: border-color, background-color, color, transform; transition-duration: 160ms;
 }
-.fc-days button:hover { transform: translateY(-2px); border-color: rgba(0, 52, 235, 0.35); }
-.fc-days button[aria-pressed="true"] { border-color: var(--cobalt); }
-.fc-day { font-weight: 700; font-size: 1rem; }
-.fc-day small { display: block; font-weight: 500; font-size: 0.8125rem; color: var(--muted); }
-.fc-wind { font: 400 1.875rem/1 var(--display); color: var(--cobalt); }
-.fc-wind small { font: 400 0.8125rem/1 var(--display); }
-.fc-label { font-size: 0.8125rem; font-weight: 600; }
-.fc-best { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; font-weight: 700; }
-.fc-best i { width: 10px; height: 10px; border-radius: 50%; background: var(--sun); outline: 2px solid var(--sun-ink); }
-@media (max-width: 899px) { .forecast { padding: 0 16px 16px; } .fc-days { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } }
+.day-list button:hover { transform: translateY(-2px); border-color: rgba(0, 52, 235, 0.35); }
+.day-list button:active { transform: scale(0.96); }
+.day-name { font-weight: 700; font-size: 1rem; line-height: 1; }
+.day-num { font: 400 2.25rem/1 var(--display); color: var(--cobalt); }
+.day-month { font-weight: 500; font-size: 0.875rem; line-height: 1; color: var(--muted); }
+.day-list button[aria-pressed="true"] { background: var(--cobalt); border-color: var(--cobalt); }
+.day-list button[aria-pressed="true"] span { color: #fff; }
+@media (max-width: 899px) { .days { padding: 0 16px 16px; } .day-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .day-list button { min-height: 104px; } }
 
 .booking { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(32px, 6vw, 80px); align-items: start; padding: 24px var(--m) clamp(64px, 9vw, 112px); }
 .book-form { display: grid; gap: 18px; padding: clamp(24px, 4vw, 40px); background: #fff; border-radius: var(--radius); }
