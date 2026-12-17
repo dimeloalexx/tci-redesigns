@@ -242,15 +242,14 @@ legend { padding: 0; margin-bottom: 10px; }
   .builder-form { order: 4; }
 }
 
-/* ---------- home: rating and the number as display type ---------- */
+/* ---------- home: the review form and the number as display type ---------- */
 .rating {
   display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); align-items: center;
   gap: clamp(24px, 5vw, 80px); padding: clamp(64px, 9vw, 120px) var(--m);
   background: var(--cobalt); color: #fff;
 }
-.rating h2 { margin: 0 0 12px; font: 700 var(--step-lead)/1.2 var(--text); }
-.rating p { margin: 0 0 24px; color: var(--on-cobalt-muted); max-width: 40ch; }
-.rating .rating-num { margin: 0 0 clamp(24px, 3vw, 44px); max-width: none; color: #fff; font: 400 clamp(8rem, 22vw, 20rem)/0.8 var(--display); }
+.rating-copy h2 { margin: 0 0 clamp(20px, 2vw, 32px); font: 400 clamp(3.25rem, 1.2rem + 6.6vw, 7.5rem)/0.95 var(--display); text-wrap: balance; }
+.rating-copy p { margin: 0; color: #fff; font-size: var(--step-lead); line-height: 1.35; max-width: 26ch; }
 /* leave a review: five stars to tap, then WhatsApp gets the message */
 .review-form { display: grid; gap: 18px; padding: clamp(24px, 4vw, 44px); background: #fff; color: var(--ink); border-radius: var(--radius); }
 .review-form h2 { margin: 0; font: 400 clamp(2rem, 1.4rem + 2.4vw, 3.25rem)/1 var(--display); color: var(--cobalt); }
@@ -272,7 +271,6 @@ legend { padding: 0; margin-bottom: 10px; }
 .review-form .stars-word { margin-top: -8px; font-weight: 600; }
 @media (max-width: 899px) {
   .rating { grid-template-columns: minmax(0, 1fr); padding: 72px 16px 56px; gap: 40px; }
-  .rating .rating-num { font-size: 40vw; }
   .review-form { padding: 24px 20px; }
   .review-form .btn { justify-self: stretch; }
 }

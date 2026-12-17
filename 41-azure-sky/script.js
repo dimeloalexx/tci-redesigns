@@ -293,15 +293,9 @@
       rise([$(".verb-card", p)], p, { y: 40 });
     });
 
-    /* home: builder, rating, the number */
+    /* home: builder, review, the number */
     rise(".builder-copy h2, .builder-copy > p, .builder-form > *", ".builder");
     if ($("#mag")) rise([$("#mag")], ".builder", { y: 40, rotate: -2, duration: 0.9 });
-    const count = $(".rating .count");
-    if (count && ST) {
-      const to = Number(count.dataset.to);
-      const o = { v: 0 };
-      gsap.to(o, { v: to, duration: 1.4, ease: "power2.out", scrollTrigger: { trigger: ".rating", start: "top 75%", once: true }, onUpdate: () => { count.textContent = o.v.toFixed(1); } });
-    }
     rise(".rating-copy > *", ".rating");
     rise(".review-form", ".review-form", { y: 40 });
     rise(".say-lead, .say-num span, .say-where, .say-links", ".say", { stagger: 0.1 });
